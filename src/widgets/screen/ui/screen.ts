@@ -182,6 +182,8 @@ export const screen = <M>(h: Html.H<M>, s: Screen<M>) =>
 // buttons either side of a larger ring.
 const tabBarHeight = 102.5;
 const column = 184;
+// The width of a round button's circle.
+const circle = 63;
 
 const styles = stylex.create({
   screen: {
@@ -233,7 +235,10 @@ const styles = stylex.create({
     justifyContent: "center",
     gridTemplateColumns: {
       default: `${column}px ${column}px`,
-      [wide]: "minmax(0, 1fr) auto 376px auto minmax(0, 1fr)",
+      // The button columns are as wide as a button's circle, whatever its
+      // label. A longer label, like Resume, hangs over both sides evenly, so
+      // nothing moves when a label changes.
+      [wide]: `minmax(0, 1fr) ${circle}px 376px ${circle}px minmax(0, 1fr)`,
     },
     gridTemplateRows: {
       default: "12.8px 40px 29.87px 288.67px 63.17px auto auto",
@@ -280,12 +285,12 @@ const styles = stylex.create({
   },
   left: {
     gridArea: "left",
-    justifySelf: "center",
+    justifySelf: "unsafe center",
     alignSelf: { default: "start", [wide]: "center" },
   },
   right: {
     gridArea: "right",
-    justifySelf: "center",
+    justifySelf: "unsafe center",
     alignSelf: { default: "start", [wide]: "center" },
   },
   one: {
