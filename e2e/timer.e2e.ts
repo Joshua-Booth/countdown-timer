@@ -12,8 +12,8 @@ const setTime = async (page: Page, minutes: string, seconds: string) => {
 };
 
 // The clock runs while the page loads, then stops, so only runFor moves it.
-// Left running, a busy machine adds real time between steps and the
-// countdown shows a second less than the test expects.
+// Left running, a busy machine adds real time between steps, and the
+// countdown can be seconds behind what the test expects.
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-07T09:40:00Z") });
   await page.goto("/");
@@ -100,6 +100,9 @@ test("keeps running through a reload", async ({ page }) => {
   await page.clock.runFor(15_500);
   await page.reload();
   await expect(countdown(page)).toHaveText("01 : 45");
+  // The clock stands still across the reload, so this shows it still counts.
+  await page.clock.runFor(1000);
+  await expect(countdown(page)).toHaveText("01 : 44");
 });
 
 test("Back cancels the countdown", async ({ page }) => {
