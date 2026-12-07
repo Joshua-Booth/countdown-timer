@@ -7,6 +7,29 @@
     <meta name="description" content="A countdown timer and stopwatch." />
     <!-- No icon yet. An empty one stops the browser asking for /favicon.ico. -->
     <link rel="icon" href="data:," />
+    <!-- Lato loads with the page, so the first paint can use it and no text
+    moves when it arrives. A test keeps these in step with fonts.css. -->
+    <link
+      rel="preload"
+      href="/src/shared/ui/fonts/lato-400-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/src/shared/ui/fonts/lato-600-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/src/shared/ui/fonts/lato-700-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <title>Timer</title>
   </head>
   <body>

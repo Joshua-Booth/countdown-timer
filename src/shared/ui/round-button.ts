@@ -52,7 +52,10 @@ export const roundButton = <M>(h: Html.H<M>, button: RoundButton<M>) =>
       h.span
         .class(sx(styles.circle, fills[button.tone]))
         .children(icon(h, button.icon, button.nudge === true && styles.nudge)),
+      // Keyed by its text, so Pause becoming Stop is a new label in place,
+      // not the old one moving to stay centred.
       h.span
+        .key(button.label)
         .class(sx(styles.label, labels[button.tone]))
         .children(button.label),
       button.hint !== undefined &&
