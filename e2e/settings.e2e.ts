@@ -156,12 +156,14 @@ for (const [order, steps] of Object.entries(modifierOrders)) {
   });
 }
 
-// A held Space presses the switch once, when it's let go.
+// A held Space presses the switch once, when it's let go. Opened with Enter,
+// as a click moves focus again a frame later and drops the press.
 test("a held Space on the switch flips it once", async ({ page }) => {
   await page.goto("/stopwatch");
-  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Settings" }).focus();
+  await page.keyboard.press("Enter");
   const sound = page.getByRole("switch", { name: "Sound" });
-  await sound.focus();
+  await expect(sound).toBeFocused();
   await page.keyboard.down(" ");
   await page.keyboard.down(" ");
   await page.keyboard.down(" ");
