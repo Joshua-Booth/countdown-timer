@@ -45,7 +45,8 @@ export interface ScreenTips<M> {
 
 export interface Back<M> {
   readonly label: string;
-  readonly onClick: M;
+  // Whether a key pressed it, so the screen can move focus on from it.
+  readonly onPress: (byKey: boolean) => M;
 }
 
 // The gear, which opens the settings dialog the app draws.
@@ -94,15 +95,19 @@ const spaceUp =
   ({ key }: Html.KeyPayload) =>
     key === " " ? message : undefined;
 
+// A click from the keyboard, or from a screen reader, has no pointer type.
+const fromKey = (pointerType: string) =>
+  pointerType !== "mouse" && pointerType !== "touch" && pointerType !== "pen";
+
 const backButton = <M>(h: Html.H<M>, back: Back<M>, tips: ScreenTips<M>) =>
   withTip(h, "back-tip", tip(tips, "back", back.label), (trigger) =>
     trigger(h.button)
       .attr("type", "button")
       .attr("aria-label", back.label)
       .class(sx(styles.barButton, states.layer, styles.backButton))
-      .on("click", back.onClick)
+      .on("click", ({ pointerType }) => back.onPress(fromKey(pointerType)))
       .on("keydown", keyDown(tips), { preventDefault: true })
-      .on("keyup", spaceUp(back.onClick), { preventDefault: true })
+      .on("keyup", spaceUp(back.onPress(true)), { preventDefault: true })
       .children(icon(h, icons.back))
   );
 

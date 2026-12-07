@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
-import { Schema } from "effect";
-import { UiSchema } from "effect/ui";
+import { Effect, Schema } from "effect";
+import { Mount, UiSchema } from "effect/ui";
 import { Html, HtmlSubscription } from "effect/ui/html";
 import { NumberField } from "effect/ui/kit";
 
@@ -61,6 +61,8 @@ export const TimerPageMessage = UiSchema.TaggedEnum({
   ChangedMinutes: { value: Schema.NullOr(Schema.Finite) },
   ChangedSeconds: { value: Schema.NullOr(Schema.Finite) },
   PressedSettings: { method: PressMethod },
+  PressedChangeTime: { byKey: Schema.Boolean },
+  FocusedMinutes: {},
   OpenedTip: { key: Schema.Literals(["back", "settings"]) },
   ClosedTip: {},
 });
@@ -168,16 +170,26 @@ const field = (
       ),
   });
 
-const setTime = (h: H, setting: Setting) =>
-  h.div
+// Puts focus in the Minutes field, the first in the group, once it's on the
+// page. The field's own element already runs the kit's mount.
+const FocusMinutes = Mount.make("FocusMinutes", {}, (group: HTMLElement) =>
+  Effect.sync(() => {
+    group.querySelector("input")?.focus();
+    return TimerPageMessage.FocusedMinutes();
+  })
+);
+
+const setTime = (h: H, setting: Setting, focus: boolean) => {
+  const group = h.div
     .attr("role", "group")
     .attr("aria-label", t("setTime"))
-    .class(sx(styles.time, styles.setTime))
-    .children(
-      field(h, "minutes", setting.minutes, maxMinutes),
-      h.span.attr("aria-hidden", "true").class(sx(styles.colon)).children(":"),
-      field(h, "seconds", setting.seconds, maxSeconds)
-    );
+    .class(sx(styles.time, styles.setTime));
+  return (focus ? group.onMount(FocusMinutes()) : group).children(
+    field(h, "minutes", setting.minutes, maxMinutes),
+    h.span.attr("aria-hidden", "true").class(sx(styles.colon)).children(":"),
+    field(h, "seconds", setting.seconds, maxSeconds)
+  );
+};
 
 const countdown = (h: H, state: Timer, now: number) => {
   const left = timer.left(state, now);
@@ -271,11 +283,15 @@ export const TimerPage = Html.component({
   }),
   model: Schema.Struct({
     tip: Schema.NullOr(Schema.Literals(["back", "settings"])),
+    // Set when Change the time is pressed from the keyboard. The button goes
+    // as the time fields come back, so the Minutes field takes focus rather
+    // than the page.
+    focusMinutes: Schema.Boolean,
   }),
   message: TimerPageMessage,
   events: TimerPageEvents,
 }).make({
-  init: () => ({ tip: null }),
+  init: () => ({ tip: null, focusMinutes: false }),
   update: {
     Pressed: ($, { action }) =>
       $.evolve({ tip: null }).emit(TimerPageEvents.Asked({ action })),
@@ -296,6 +312,11 @@ export const TimerPage = Html.component({
           setting: { ...$.props.setting, seconds: value },
         })
       ),
+    PressedChangeTime: ($, { byKey }) =>
+      $.evolve({ tip: null, focusMinutes: byKey }).emit(
+        TimerPageEvents.Asked({ action: "cancel" })
+      ),
+    FocusedMinutes: ($) => $.evolve({ focusMinutes: false }),
     PressedSettings: ($, { method }) =>
       $.evolve({ tip: null }).emit(TimerPageEvents.OpenedSettings({ method })),
     OpenedTip: ($, { key }) => $.evolve({ tip: key }),
@@ -310,7 +331,11 @@ export const TimerPage = Html.component({
       tab: "timer",
       back: ready
         ? null
-        : { label: t("changeTime"), onClick: pressed("cancel") },
+        : {
+            label: t("changeTime"),
+            onPress: (byKey: boolean) =>
+              TimerPageMessage.PressedChangeTime({ byKey }),
+          },
       settings: {
         open: h.props.settingsOpen,
         onOpen: (method: PressMethod) =>
@@ -331,7 +356,9 @@ export const TimerPage = Html.component({
                 : timer.fractionLeft(state, now),
             tone: state._tag === "Done" ? "restart" : "accent",
           },
-          ready ? setTime(h, setting) : countdown(h, state, now)
+          ready
+            ? setTime(h, setting, model.focusMinutes)
+            : countdown(h, state, now)
         ),
         buttons: buttonsFor(h, state, durationOf(setting) > 0),
       },

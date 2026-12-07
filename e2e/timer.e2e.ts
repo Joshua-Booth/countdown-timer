@@ -109,7 +109,24 @@ test("Back cancels the countdown", async ({ page }) => {
   await button(page, "Start").click();
   await page.getByRole("button", { name: "Change the time" }).click();
   await expect(button(page, "Start")).toBeVisible();
+  // A click leaves focus alone, so a phone doesn't raise its keyboard.
+  await expect(
+    page.getByRole("textbox", { name: "Minutes" })
+  ).not.toBeFocused();
 });
+
+// Change the time goes as it's pressed, so without this a keyboard user would
+// be left at the top of the page.
+for (const key of ["Enter", " "]) {
+  test(`${key === " " ? "Space" : key} on Change the time puts focus in Minutes`, async ({
+    page,
+  }) => {
+    await button(page, "Start").click();
+    await page.getByRole("button", { name: "Change the time" }).focus();
+    await page.keyboard.press(key);
+    await expect(page.getByRole("textbox", { name: "Minutes" })).toBeFocused();
+  });
+}
 
 test("a timer that ends on another tab shows a banner that stops it", async ({
   page,
