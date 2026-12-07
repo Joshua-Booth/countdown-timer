@@ -5,7 +5,7 @@ import { DialogInteraction } from "effect/ui/kit";
 export const settingsDialogId = "settings-dialog";
 
 // How a button was pressed. The kit's dialog reads it to decide where focus
-// goes when it opens and closes.
+// goes when it opens.
 export const PressMethod = DialogInteraction;
 export type PressMethod = typeof PressMethod.Type;
 
