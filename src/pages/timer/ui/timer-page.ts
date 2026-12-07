@@ -150,11 +150,13 @@ const field = (
             .attr("autocomplete", "off")
             .attr("enterkeyhint", "go")
             .class(sx(styles.input))
-            // Enter starts the timer from either field.
+            // Enter starts the timer from either field. A held Enter's repeats
+            // are left alone: one that pressed Change the time lands here
+            // once focus moves, and would start the timer again.
             .on(
               "keydown",
-              ({ key, composing }) =>
-                key === "Enter" && !composing
+              ({ key, composing, repeat }) =>
+                key === "Enter" && !composing && !repeat
                   ? TimerPageMessage.PressedPrimary()
                   : undefined,
               { preventDefault: true }
@@ -171,10 +173,13 @@ const field = (
   });
 
 // Puts focus in the Minutes field, the first in the group, once it's on the
-// page. The field's own element already runs the kit's mount.
+// page, with its value selected as Tab would leave it, so typing replaces it.
+// The field's own element already runs the kit's mount.
 const FocusMinutes = Mount.make("FocusMinutes", {}, (group: HTMLElement) =>
   Effect.sync(() => {
-    group.querySelector("input")?.focus();
+    const minutes = group.querySelector("input");
+    minutes?.focus();
+    minutes?.select();
     return TimerPageMessage.FocusedMinutes();
   })
 );
@@ -293,12 +298,19 @@ export const TimerPage = Html.component({
 }).make({
   init: () => ({ tip: null, focusMinutes: false }),
   update: {
+    // Another press before the set time is back means it won't need focus.
     Pressed: ($, { action }) =>
-      $.evolve({ tip: null }).emit(TimerPageEvents.Asked({ action })),
+      $.evolve({ tip: null, focusMinutes: false }).emit(
+        TimerPageEvents.Asked({ action })
+      ),
     PressedPrimary: ($) => {
       const action = primary($.props.timer);
       const blocked = action === "start" && durationOf($.props.setting) === 0;
-      return blocked ? $.model : $.emit(TimerPageEvents.Asked({ action }));
+      return blocked
+        ? $.model
+        : $.evolve({ focusMinutes: false }).emit(
+            TimerPageEvents.Asked({ action })
+          );
     },
     ChangedMinutes: ($, { value }) =>
       $.emit(

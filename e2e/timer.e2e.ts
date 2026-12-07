@@ -124,9 +124,31 @@ for (const key of ["Enter", " "]) {
     await button(page, "Start").click();
     await page.getByRole("button", { name: "Change the time" }).focus();
     await page.keyboard.press(key);
-    await expect(page.getByRole("textbox", { name: "Minutes" })).toBeFocused();
+    const minutes = page.getByRole("textbox", { name: "Minutes" });
+    await expect(minutes).toBeFocused();
+    // The value is selected, as Tab leaves it, so typing replaces it.
+    await page.keyboard.type("5");
+    await expect(minutes).toHaveValue("5");
   });
 }
+
+// A held Enter presses the button once. Its repeats land on Minutes once
+// focus moves there, and mustn't start the timer again.
+test("a held Enter on Change the time stays on the set time", async ({
+  page,
+}) => {
+  await button(page, "Start").click();
+  await page.getByRole("button", { name: "Change the time" }).focus();
+  await page.keyboard.down("Enter");
+  const minutes = page.getByRole("textbox", { name: "Minutes" });
+  await expect(minutes).toBeFocused();
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.clock.runFor(1000);
+  await page.keyboard.up("Enter");
+  await expect(countdown(page)).toBeHidden();
+  await expect(minutes).toBeFocused();
+});
 
 test("a timer that ends on another tab shows a banner that stops it", async ({
   page,
