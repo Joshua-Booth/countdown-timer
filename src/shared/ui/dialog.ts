@@ -4,8 +4,8 @@ import { DialogInteraction } from "effect/ui/kit";
 // the dialog gives focus back to the gear when it closes.
 export const settingsDialogId = "settings-dialog";
 
-// How a button was pressed. A dialog opened by touch focuses its popup
-// rather than its first control, so the on-screen keyboard stays shut.
+// How a button was pressed. The kit's dialog reads it to decide where focus
+// goes when it opens and closes.
 export const PressMethod = DialogInteraction;
 export type PressMethod = typeof PressMethod.Type;
 
