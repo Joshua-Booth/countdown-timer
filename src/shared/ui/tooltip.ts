@@ -21,6 +21,8 @@ export interface Tip<M> {
   readonly open: boolean;
   readonly onOpen: () => M;
   readonly onClose: () => M;
+  // Below the trigger unless it would cover what the trigger sits beside.
+  readonly side?: "top" | "bottom" | "left" | "right";
 }
 
 type Parts = Component.Headless.Parts<typeof Tooltip>;
@@ -52,7 +54,7 @@ const tipped = <M>(
 ) =>
   Tooltip(h, {
     key,
-    props: { open: tip.open, side: "bottom", sideOffset: 6 },
+    props: { open: tip.open, side: tip.side ?? "bottom", sideOffset: 6 },
     onEmit: {
       RequestedOpen: () => tip.onOpen(),
       RequestedClose: () => tip.onClose(),

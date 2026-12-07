@@ -60,6 +60,8 @@ const closeButton = (h: H, dialog: Parts, tipOpen: boolean) =>
     {
       text: t("close"),
       open: tipOpen,
+      // Below, it would cover the Sound switch.
+      side: "left",
       onOpen: () => SettingsDialogMessage.OpenedTip(),
       onClose: () => SettingsDialogMessage.ClosedTip(),
     },
@@ -181,7 +183,13 @@ const styles = stylex.create({
     backgroundColor: color.shadowBackdrop,
     opacity: { default: 1, [entering]: 0 },
     transitionProperty: "opacity",
-    transitionDuration: { default: "200ms", [reducedMotion]: "0s" },
+    // No longer than the popup's, as the kit removes both when the popup's
+    // transition ends.
+    transitionDuration: {
+      default: "200ms",
+      [wide]: "150ms",
+      [reducedMotion]: "0s",
+    },
     transitionTimingFunction: "ease-out",
   },
   viewport: {
