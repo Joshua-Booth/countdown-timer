@@ -5,9 +5,13 @@ import { expect, test } from "@playwright/test";
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 
+// The clock runs while the page loads, then stops, so only runFor moves it.
+// Left running, a busy machine adds real time between steps, which changes
+// the lap times and so which laps are marked fastest and slowest.
 test.beforeEach(async ({ page }) => {
-  await page.clock.install({ time: new Date("2026-12-07T09:41:00Z") });
+  await page.clock.install({ time: new Date("2026-12-07T09:40:00Z") });
   await page.goto("/stopwatch");
+  await page.clock.pauseAt(new Date("2026-12-07T09:41:00Z"));
 });
 
 test("runs, laps, pauses and resets", async ({ page }) => {
