@@ -22,4 +22,15 @@ const Main = Layer.suspend(() =>
   ])
 );
 
-Layer.launch(Main).pipe(Effect.runFork);
+// index.html preloads Lato. Waiting for it, for a second at most, lets the
+// first paint use it, so no text moves when it arrives. A slower font swaps
+// in later. A test keeps these weights in step with fonts.css.
+const latoWeights = ["400", "600", "700"];
+
+const latoLoaded = Effect.tryPromise(() =>
+  Promise.all(
+    latoWeights.map((weight) => document.fonts.load(`${weight} 1em Lato`))
+  )
+).pipe(Effect.timeoutOption("1 second"), Effect.ignore);
+
+latoLoaded.pipe(Effect.andThen(Layer.launch(Main)), Effect.runFork);
