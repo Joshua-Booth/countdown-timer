@@ -62,6 +62,9 @@ test("every screen passes axe in all four themes", async ({ page }) => {
   }
 });
 
+// On a phone, axe can't tell the colour behind the sheet's text once it has
+// slid in, and doesn't judge its contrast. The desktop run checks the same
+// colours on the card.
 test("the settings dialog passes axe in all four themes", async ({ page }) => {
   for (const theme of themes) {
     await page.emulateMedia(theme);

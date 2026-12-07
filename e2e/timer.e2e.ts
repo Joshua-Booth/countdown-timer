@@ -13,7 +13,7 @@ const setTime = async (page: Page, minutes: string, seconds: string) => {
 
 // The clock runs while the page loads, then stops, so only runFor moves it.
 // Left running, a busy machine adds real time between steps, and the
-// countdown can be seconds behind what the test expects.
+// countdown can show seconds less than the test expects.
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-07T09:40:00Z") });
   await page.goto("/");
