@@ -4,7 +4,7 @@ A countdown timer and stopwatch, built from a design I posted on Instagram in 20
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png" />
-  <img alt="The timer counting down, with 06 : 29 left inside a blue ring, Restart on the left and Pause on the right" src="docs/screenshot-light.png" />
+  <img alt="The timer on a phone, counting down with 06 : 29 left inside a blue ring, Restart on the left and Pause on the right" src="docs/screenshot-light.png" width="375" />
 </picture>
 
 ## What it does
