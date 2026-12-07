@@ -1,0 +1,31 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Netlify builds `master` and every pull request from GitHub.
+[build]
+command = "pnpm build"
+publish = "dist"
+
+# The same versions as mise.toml. A test keeps them in step.
+[build.environment]
+NODE_VERSION = "26.14.0"
+PNPM_VERSION = "12.26.0"
+
+# A missing build file is a real 404, not the app's page, so the year-long
+# cache below never holds HTML for a script's address. Files that exist are
+# served before any of these rules.
+[[redirects]]
+from = "/assets/*"
+to = "/404.html"
+status = 404
+
+# The app routes on the client, so a path like /stopwatch loads index.html.
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200
+
+# Vite names each built file after its contents, so a file never changes.
+[[headers]]
+for = "/assets/*"
+[headers.values]
+cache-control = "public, max-age=31536000, immutable"
