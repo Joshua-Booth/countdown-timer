@@ -23,21 +23,24 @@ layer(appAt("/"), { buildPerTest: true })("App timer", (it) => {
   it.effect("counts down from the set time, pauses, resumes and ends", () =>
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(App, appProps);
+      // A minute, not the 10 the app starts with, as each second that runs
+      // takes 30 ticks through the whole app and 10 minutes is too slow.
+      yield* play.type(HtmlLocator.role("textbox", { name: "Minutes" }), "1");
       yield* play.click(button("Start"));
-      yield* play.expect(time("10 : 00")).toExist();
+      yield* play.expect(time("01 : 00")).toExist();
 
-      yield* TestClock.adjust("211500 millis");
+      yield* TestClock.adjust("30500 millis");
       yield* TestHost.settle;
-      yield* play.expect(time("06 : 29")).toExist();
+      yield* play.expect(time("00 : 30")).toExist();
 
       yield* play.click(button("Pause"));
       yield* play.expect(status).toHaveText("Paused");
       yield* TestClock.adjust("5 minutes");
       yield* TestHost.settle;
-      yield* play.expect(time("06 : 29")).toExist();
+      yield* play.expect(time("00 : 30")).toExist();
 
       yield* play.click(button("Resume"));
-      yield* TestClock.adjust("389 seconds");
+      yield* TestClock.adjust("30 seconds");
       yield* TestHost.settle;
       yield* play.expect(status).toHaveText("Time's up");
       yield* play.expect(time("00 : 00")).toExist();
