@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { expect, test } from "@playwright/test";
 
@@ -101,4 +101,79 @@ test("the time's up banner moves nothing on another page", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("alert")).toBeVisible();
   expect(await totalShift(page)).toBe(0);
+});
+
+// The browser's shift score leaves out whatever follows a press, so these
+// compare where things sit before and after one. Reduced motion stops a
+// pressed button's shrink from showing in the measurements.
+const circle = (page: Page, name: string) =>
+  button(page, name).locator("span").first();
+
+// To a tenth of a pixel, as re-centring a wider button can land its circle
+// a 64th of a pixel away.
+const tenth = (value: number) => Math.round(value * 10) / 10;
+
+const where = (...locators: Array<Locator>) =>
+  Promise.all(
+    locators.map(async (locator) => {
+      const box = await locator.boundingBox();
+      return (
+        box && { x: tenth(box.x), y: tenth(box.y), width: tenth(box.width) }
+      );
+    })
+  );
+
+test("starting, pausing and resuming the timer moves nothing", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const heading = page.getByRole("heading", { name: "Timer" });
+  const time = page.getByRole("timer");
+  await page.goto("/");
+  const [ready] = await where(heading);
+  await startTimer(page, "30");
+
+  const running = await where(
+    heading,
+    time,
+    circle(page, "Restart"),
+    circle(page, "Pause")
+  );
+  expect(running[0]).toEqual(ready);
+  await button(page, "Pause").click();
+  expect(
+    await where(heading, time, circle(page, "Restart"), circle(page, "Resume"))
+  ).toEqual(running);
+  await button(page, "Resume").click();
+  expect(
+    await where(heading, time, circle(page, "Restart"), circle(page, "Pause"))
+  ).toEqual(running);
+});
+
+test("starting, pausing and resuming the stopwatch moves nothing", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const heading = page.getByRole("heading", { name: "Stopwatch" });
+  const time = page.getByRole("timer");
+  await page.goto("/stopwatch");
+
+  const ready = await where(
+    heading,
+    time,
+    circle(page, "Lap"),
+    circle(page, "Start")
+  );
+  await button(page, "Start").click();
+  expect(
+    await where(heading, time, circle(page, "Lap"), circle(page, "Pause"))
+  ).toEqual(ready);
+  await button(page, "Pause").click();
+  expect(
+    await where(heading, time, circle(page, "Reset"), circle(page, "Resume"))
+  ).toEqual(ready);
+  await button(page, "Resume").click();
+  expect(
+    await where(heading, time, circle(page, "Lap"), circle(page, "Pause"))
+  ).toEqual(ready);
 });
