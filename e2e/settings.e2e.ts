@@ -122,24 +122,62 @@ test("a held Enter on Close shuts it for good", async ({ page }) => {
   await expect(gear).toBeFocused();
 });
 
-// The browser presses a button on Space with a modifier held, as it does
-// without one.
-test("Ctrl+Space on the gear opens it", async ({ page }) => {
+// A button takes Space with a modifier held, as it does without one,
+// whichever is let go first.
+const modifierOrders: Record<string, ReadonlyArray<["down" | "up", string]>> = {
+  "Space let go first": [
+    ["down", "Control"],
+    ["down", " "],
+    ["up", " "],
+    ["up", "Control"],
+  ],
+  "Ctrl let go first": [
+    ["down", "Control"],
+    ["down", " "],
+    ["up", "Control"],
+    ["up", " "],
+  ],
+  "Ctrl pressed after Space": [
+    ["down", " "],
+    ["down", "Control"],
+    ["up", " "],
+    ["up", "Control"],
+  ],
+};
+for (const [order, steps] of Object.entries(modifierOrders)) {
+  test(`Ctrl+Space on the gear opens it, ${order}`, async ({ page }) => {
+    await page.goto("/stopwatch");
+    await page.getByRole("button", { name: "Settings" }).focus();
+    for (const [verb, key] of steps) await page.keyboard[verb](key);
+    await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Start", exact: true })
+    ).toBeVisible();
+  });
+}
+
+// A held Space presses the switch once, when it's let go.
+test("a held Space on the switch flips it once", async ({ page }) => {
   await page.goto("/stopwatch");
-  await page.getByRole("button", { name: "Settings" }).focus();
-  await page.keyboard.down("Control");
-  await page.keyboard.press(" ");
-  await page.keyboard.up("Control");
-  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Start", exact: true })
-  ).toBeVisible();
+  await page.getByRole("button", { name: "Settings" }).click();
+  const sound = page.getByRole("switch", { name: "Sound" });
+  await sound.focus();
+  await page.keyboard.down(" ");
+  await page.keyboard.down(" ");
+  await page.keyboard.down(" ");
+  await frames(page, 10);
+  await expect(sound).toBeChecked();
+  await page.keyboard.up(" ");
+  await expect(sound).not.toBeChecked();
 });
 
-test("an old /settings link opens the timer", async ({ page }) => {
+test("an old /settings link opens the tab it came from", async ({ page }) => {
   await page.goto("/settings");
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { name: "Timer" })).toBeVisible();
+  await page.goto("/settings?from=stopwatch");
+  await expect(page).toHaveURL("/stopwatch");
+  await expect(page.getByRole("heading", { name: "Stopwatch" })).toBeVisible();
 });
 
 test("Space on the gear opens it rather than starting the stopwatch", async ({

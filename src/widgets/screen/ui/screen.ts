@@ -2,7 +2,6 @@ import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 
 import * as stylex from "@stylexjs/stylex";
-import { HtmlKeyboard } from "effect/ui/html";
 import { DialogTrigger } from "effect/ui/kit";
 
 import { type Tab, tabHref } from "#shared/routes";
@@ -81,22 +80,19 @@ const tip = <M>(tips: ScreenTips<M>, key: TipKey, text: string): Tip<M> => ({
   onClose: () => tips.onClose(),
 });
 
-// A key presses a header button once. Space presses it when it's let go, and
-// a held Enter doesn't press it again. Until then, each Space keydown, and
-// each repeat of Enter, only shuts the button's tip. That's a message, so the
-// key is cancelled: the page's Space shortcut skips it, and the browser
-// doesn't press the button as well. Space with Ctrl, Alt or Meta is left to
-// the browser, which presses the button itself.
-const plainSpace = ({ key, ctrl, alt, meta }: Html.KeyPayload) =>
-  key === " " && !ctrl && !alt && !meta;
+// A key presses a header button once. Space presses it when it's let go,
+// with or without a modifier, and a held Enter doesn't press it again. Until
+// then, each Space keydown, and each repeat of Enter, only shuts the button's
+// tip. Both keys send a message, so they're cancelled: the page's Space
+// shortcut skips them, and the browser doesn't press the button as well.
 const keyDown =
   <M>(tips: ScreenTips<M>) =>
-  (event: Html.KeyPayload) =>
-    plainSpace(event) || (event.key === "Enter" && event.repeat)
-      ? tips.onClose()
-      : undefined;
-const spaceUp = <M>(message: M) =>
-  HtmlKeyboard.shortcuts([{ key: " ", message }]);
+  ({ key, repeat }: Html.KeyPayload) =>
+    key === " " || (key === "Enter" && repeat) ? tips.onClose() : undefined;
+const spaceUp =
+  <M>(message: M) =>
+  ({ key }: Html.KeyPayload) =>
+    key === " " ? message : undefined;
 
 const backButton = <M>(h: Html.H<M>, back: Back<M>, tips: ScreenTips<M>) =>
   withTip(h, "back-tip", tip(tips, "back", back.label), (trigger) =>
@@ -106,7 +102,7 @@ const backButton = <M>(h: Html.H<M>, back: Back<M>, tips: ScreenTips<M>) =>
       .class(sx(styles.barButton, states.layer, styles.backButton))
       .on("click", back.onClick)
       .on("keydown", keyDown(tips), { preventDefault: true })
-      .on("keyup", spaceUp(back.onClick))
+      .on("keyup", spaceUp(back.onClick), { preventDefault: true })
       .children(icon(h, icons.back))
   );
 
@@ -127,7 +123,9 @@ const settingsButton = <M>(
       .attr("aria-label", t("settings"))
       .class(sx(styles.barButton, states.layer, styles.settingsButton))
       .on("keydown", keyDown(tips), { preventDefault: true })
-      .on("keyup", spaceUp(settings.onOpen("keyboard")))
+      .on("keyup", spaceUp(settings.onOpen("keyboard")), {
+        preventDefault: true,
+      })
       .children(icon(h, icons.settings))
   );
 
