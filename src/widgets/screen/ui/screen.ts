@@ -2,6 +2,7 @@ import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 
 import * as stylex from "@stylexjs/stylex";
+import { HtmlKeyboard } from "effect/ui/html";
 import { DialogTrigger } from "effect/ui/kit";
 
 import { type Tab, tabHref } from "#shared/routes";
@@ -81,6 +82,12 @@ const tip = <M>(tips: ScreenTips<M>, key: TipKey, text: string): Tip<M> => ({
   onClose: () => tips.onClose(),
 });
 
+// Space presses a focused header button, as it would anywhere else. The
+// keydown is cancelled, so the page's Space shortcut leaves it alone, and the
+// browser doesn't click the button on keyup as well.
+const onSpace = <M>(message: M) =>
+  HtmlKeyboard.shortcuts([{ key: " ", message }]);
+
 const backButton = <M>(h: Html.H<M>, back: Back<M>, tips: ScreenTips<M>) =>
   withTip(h, "back-tip", tip(tips, "back", back.label), (trigger) =>
     trigger(h.button)
@@ -88,6 +95,7 @@ const backButton = <M>(h: Html.H<M>, back: Back<M>, tips: ScreenTips<M>) =>
       .attr("aria-label", back.label)
       .class(sx(styles.barButton, states.layer, styles.backButton))
       .on("click", back.onClick)
+      .on("keydown", onSpace(back.onClick), { preventDefault: true })
       .children(icon(h, icons.back))
   );
 
@@ -110,6 +118,9 @@ const settingsButton = <M>(
       .on("click", ({ pointerType }) =>
         settings.onOpen(pressMethod(pointerType))
       )
+      .on("keydown", onSpace(settings.onOpen("keyboard")), {
+        preventDefault: true,
+      })
       .children(icon(h, icons.settings))
   );
 

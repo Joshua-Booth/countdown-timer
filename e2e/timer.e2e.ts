@@ -125,3 +125,12 @@ test("a timer that ends on another tab shows a banner that stops it", async ({
   await page.getByRole("link", { name: "Timer", exact: true }).click();
   await expect(button(page, "Start")).toBeVisible();
 });
+
+test("Space on Change the time goes back rather than pausing", async ({
+  page,
+}) => {
+  await button(page, "Start").click();
+  await page.getByRole("button", { name: "Change the time" }).focus();
+  await page.keyboard.press(" ");
+  await expect(button(page, "Start")).toBeVisible();
+});
