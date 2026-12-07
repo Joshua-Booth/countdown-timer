@@ -8,9 +8,3 @@ export const settingsDialogId = "settings-dialog";
 // goes when it opens.
 export const PressMethod = DialogInteraction;
 export type PressMethod = typeof PressMethod.Type;
-
-// A click from the keyboard has no pointer type.
-export const pressMethod = (pointerType: string): PressMethod =>
-  pointerType === "mouse" || pointerType === "touch" || pointerType === "pen"
-    ? pointerType
-    : "keyboard";

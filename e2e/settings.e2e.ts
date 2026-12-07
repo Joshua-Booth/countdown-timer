@@ -1,3 +1,5 @@
+import type { Page } from "@playwright/test";
+
 import { expect, test } from "@playwright/test";
 
 test("turns the sound off and keeps it off after a reload", async ({
@@ -54,6 +56,35 @@ test("holds the page's shortcuts while it's open", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Start", exact: true })
   ).toBeVisible();
+});
+
+// Waits for the browser to draw this many frames.
+const frames = (page: Page, count: number) =>
+  page.evaluate(
+    (left) =>
+      new Promise<void>((done) => {
+        const step = () => (--left > 0 ? requestAnimationFrame(step) : done());
+        requestAnimationFrame(step);
+      }),
+    count
+  );
+
+// Held, Space sends more key presses. Pressed on the first, the dialog would
+// open and pass the rest to the Sound switch, which would flip on keyup.
+test("a held Space on the gear opens it once let go", async ({ page }) => {
+  await page.goto("/stopwatch");
+  await page.getByRole("button", { name: "Settings" }).focus();
+  const dialog = page.getByRole("dialog", { name: "Settings" });
+  await page.keyboard.down(" ");
+  await frames(page, 10);
+  await page.keyboard.down(" ");
+  await frames(page, 10);
+  await expect(dialog).toBeHidden();
+
+  await page.keyboard.up(" ");
+  const sound = page.getByRole("switch", { name: "Sound" });
+  await expect(sound).toBeFocused();
+  await expect(sound).toBeChecked();
 });
 
 test("Space on the gear opens it rather than starting the stopwatch", async ({

@@ -19,7 +19,6 @@ import {
   icons,
   page,
   type PressMethod,
-  pressMethod,
   settingsDialogId,
   states,
   sx,
@@ -82,10 +81,13 @@ const tip = <M>(tips: ScreenTips<M>, key: TipKey, text: string): Tip<M> => ({
   onClose: () => tips.onClose(),
 });
 
-// Space presses a focused header button, as it would anywhere else. The
-// keydown is cancelled, so the page's Space shortcut leaves it alone, and the
-// browser doesn't click the button on keyup as well.
-const onSpace = <M>(message: M) =>
+// Space presses a focused header button when it's let go, as it does a
+// native button. Before that, each keydown, held or not, only shuts the
+// button's tip. That's a message, so the key is cancelled: the page's Space
+// shortcut skips it, and the browser doesn't press the button as well.
+const spaceDown = <M>(tips: ScreenTips<M>) =>
+  HtmlKeyboard.shortcuts([{ key: " ", message: tips.onClose(), repeat: true }]);
+const spaceUp = <M>(message: M) =>
   HtmlKeyboard.shortcuts([{ key: " ", message }]);
 
 const backButton = <M>(h: Html.H<M>, back: Back<M>, tips: ScreenTips<M>) =>
@@ -95,13 +97,13 @@ const backButton = <M>(h: Html.H<M>, back: Back<M>, tips: ScreenTips<M>) =>
       .attr("aria-label", back.label)
       .class(sx(styles.barButton, states.layer, styles.backButton))
       .on("click", back.onClick)
-      .on("keydown", onSpace(back.onClick), { preventDefault: true })
+      .on("keydown", spaceDown(tips), { preventDefault: true })
+      .on("keyup", spaceUp(back.onClick))
       .children(icon(h, icons.back))
   );
 
-// DialogTrigger gives the gear the dialog's ARIA, and points the dialog back
-// at it to return focus. The click is chained after it, as the tooltip's
-// trigger already handles one, which DialogTrigger's own would refuse.
+// DialogTrigger gives the gear the dialog's ARIA, points the dialog back at
+// it to return focus, and says whether a click came from a pointer or a key.
 const settingsButton = <M>(
   h: Html.H<M>,
   settings: Settings<M>,
@@ -111,16 +113,13 @@ const settingsButton = <M>(
     DialogTrigger(h, {
       element: trigger(h.button),
       props: { open: settings.open, popupId: settingsDialogId },
+      onPress: ({ method }) => settings.onOpen(method),
     })
       .attr("type", "button")
       .attr("aria-label", t("settings"))
       .class(sx(styles.barButton, states.layer, styles.settingsButton))
-      .on("click", ({ pointerType }) =>
-        settings.onOpen(pressMethod(pointerType))
-      )
-      .on("keydown", onSpace(settings.onOpen("keyboard")), {
-        preventDefault: true,
-      })
+      .on("keydown", spaceDown(tips), { preventDefault: true })
+      .on("keyup", spaceUp(settings.onOpen("keyboard")))
       .children(icon(h, icons.settings))
   );
 
