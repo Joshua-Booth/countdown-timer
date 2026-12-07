@@ -62,15 +62,19 @@ test("every screen passes axe in all four themes", async ({ page }) => {
   }
 });
 
-// On a phone, axe can't tell the colour behind the sheet's text once it has
-// slid in, and doesn't judge its contrast. The desktop run checks the same
-// colours on the card.
+// On a phone the tab bar is fixed along the bottom, under the sheet. axe
+// doesn't know the dialog is drawn above everything, so it would take the bar
+// to cover the sheet's text and leave its contrast unchecked. The bar is
+// inert behind the dialog, and the screens above check it, so it's hidden.
 test("the settings dialog passes axe in all four themes", async ({ page }) => {
   for (const theme of themes) {
     await page.emulateMedia(theme);
     await page.goto("/");
     await page.getByRole("button", { name: "Settings" }).click();
     await expect(page.getByRole("switch", { name: "Sound" })).toBeFocused();
+    await page
+      .locator("nav")
+      .evaluate((nav) => nav.style.setProperty("display", "none"));
     expect(
       await violationsOn(page),
       `${theme.colorScheme}, contrast ${theme.contrast}`
