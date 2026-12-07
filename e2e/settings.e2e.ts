@@ -87,6 +87,25 @@ test("a held Space on the gear opens it once let go", async ({ page }) => {
   await expect(sound).toBeChecked();
 });
 
+// A held Enter presses the gear on its first keydown, as a native button
+// does. The dialog then moves focus to the switch, where the repeats would
+// flip it over and over.
+test("a held Enter on the gear opens it and leaves Sound alone", async ({
+  page,
+}) => {
+  await page.goto("/stopwatch");
+  await page.getByRole("button", { name: "Settings" }).focus();
+  await page.keyboard.down("Enter");
+  const sound = page.getByRole("switch", { name: "Sound" });
+  await expect(sound).toBeFocused();
+  // One repeat, as two would flip it back.
+  await page.keyboard.down("Enter");
+  await frames(page, 10);
+  await page.keyboard.up("Enter");
+  await expect(sound).toBeChecked();
+  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
+});
+
 test("Space on the gear opens it rather than starting the stopwatch", async ({
   page,
 }) => {

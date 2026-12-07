@@ -81,12 +81,15 @@ const tip = <M>(tips: ScreenTips<M>, key: TipKey, text: string): Tip<M> => ({
   onClose: () => tips.onClose(),
 });
 
-// Space presses a focused header button when it's let go, as it does a
-// native button. Before that, each keydown, held or not, only shuts the
-// button's tip. That's a message, so the key is cancelled: the page's Space
-// shortcut skips it, and the browser doesn't press the button as well.
-const spaceDown = <M>(tips: ScreenTips<M>) =>
-  HtmlKeyboard.shortcuts([{ key: " ", message: tips.onClose(), repeat: true }]);
+// A key presses a header button once. Space presses it when it's let go, and
+// a held Enter doesn't press it again. Until then, each Space keydown, and
+// each repeat of Enter, only shuts the button's tip. That's a message, so the
+// key is cancelled: the page's Space shortcut skips it, and the browser
+// doesn't press the button as well.
+const keyDown =
+  <M>(tips: ScreenTips<M>) =>
+  ({ key, repeat }: Html.KeyPayload) =>
+    key === " " || (key === "Enter" && repeat) ? tips.onClose() : undefined;
 const spaceUp = <M>(message: M) =>
   HtmlKeyboard.shortcuts([{ key: " ", message }]);
 
@@ -97,7 +100,7 @@ const backButton = <M>(h: Html.H<M>, back: Back<M>, tips: ScreenTips<M>) =>
       .attr("aria-label", back.label)
       .class(sx(styles.barButton, states.layer, styles.backButton))
       .on("click", back.onClick)
-      .on("keydown", spaceDown(tips), { preventDefault: true })
+      .on("keydown", keyDown(tips), { preventDefault: true })
       .on("keyup", spaceUp(back.onClick))
       .children(icon(h, icons.back))
   );
@@ -118,7 +121,7 @@ const settingsButton = <M>(
       .attr("type", "button")
       .attr("aria-label", t("settings"))
       .class(sx(styles.barButton, states.layer, styles.settingsButton))
-      .on("keydown", spaceDown(tips), { preventDefault: true })
+      .on("keydown", keyDown(tips), { preventDefault: true })
       .on("keyup", spaceUp(settings.onOpen("keyboard")))
       .children(icon(h, icons.settings))
   );

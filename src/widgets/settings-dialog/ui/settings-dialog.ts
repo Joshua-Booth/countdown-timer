@@ -4,7 +4,7 @@ import type { SwitchParts } from "effect/ui/kit/Switch";
 import * as stylex from "@stylexjs/stylex";
 import { Schema } from "effect";
 import { UiSchema, View } from "effect/ui";
-import { Html } from "effect/ui/html";
+import { Html, HtmlSubscription } from "effect/ui/html";
 import { Dialog, Switch } from "effect/ui/kit";
 
 import {
@@ -48,6 +48,7 @@ export const SettingsDialogMessage = UiSchema.TaggedEnum({
   RequestedClose: {},
   OpenedTip: {},
   ClosedTip: {},
+  HeldKey: {},
 });
 type Message = typeof SettingsDialogMessage.Type;
 type H = Html.H<Message>;
@@ -138,6 +139,18 @@ const popupOf = (h: H, dialog: Parts, tipOpen: boolean, sound: boolean) => {
   );
 };
 
+// A held Enter or Space repeats. Opened by one, the dialog moves focus to
+// the switch, and the repeats would press it over and over, so they're
+// cancelled while it's open.
+const heldKeys = HtmlSubscription.onDocument(
+  "keydown",
+  ({ key, repeat }) =>
+    repeat && (key === "Enter" || key === " ")
+      ? SettingsDialogMessage.HeldKey()
+      : undefined,
+  { preventDefault: true }
+);
+
 // A sheet along the bottom of a phone, as iOS draws settings, and a card in
 // the middle of a wider screen. The gear in each screen's header opens it.
 export const SettingsDialog = Html.component({
@@ -159,7 +172,9 @@ export const SettingsDialog = Html.component({
       $.evolve({ tip: false }).emit(SettingsDialogEvents.Closed()),
     OpenedTip: ($) => $.evolve({ tip: true }),
     ClosedTip: ($) => $.evolve({ tip: false }),
+    HeldKey: ($) => $.model,
   },
+  subscriptions: ($) => [$.props.open && heldKeys],
   view: (h, model) =>
     Dialog(h, {
       props: {
