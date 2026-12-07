@@ -20,8 +20,8 @@
       "hover": {
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.4431, 0.4431, 0.4784],
-          "hex": "#71717a",
+          "components": [0.451, 0.451, 0.451],
+          "hex": "#737373",
           "alpha": 0.1
         },
         "$extensions": {
@@ -34,8 +34,8 @@
       "pressed": {
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.4431, 0.4431, 0.4784],
-          "hex": "#71717a",
+          "components": [0.451, 0.451, 0.451],
+          "hex": "#737373",
           "alpha": 0.15
         },
         "$extensions": {
@@ -118,7 +118,7 @@
         "$description": "Titles, the time and the tabs, black as drawn."
       },
       "muted": {
-        "$value": "{palette.gray.600}",
+        "$value": "{palette.stone.650}",
         "$extensions": {
           "nz.joshuabooth.contrast": {
             "minimum": 4.5,
@@ -246,7 +246,7 @@
       }
     },
     "control": {
-      "$value": "{palette.gray.500}",
+      "$value": "{palette.stone.650}",
       "$extensions": {
         "nz.joshuabooth.contrast": {
           "minimum": 3,

@@ -15,8 +15,8 @@
       "hover": {
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.6314, 0.6314, 0.6667],
-          "hex": "#a1a1aa",
+          "components": [0.6392, 0.6392, 0.6392],
+          "hex": "#a3a3a3",
           "alpha": 0.16
         },
         "$extensions": {
@@ -28,8 +28,8 @@
       "pressed": {
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.6314, 0.6314, 0.6667],
-          "hex": "#a1a1aa",
+          "components": [0.6392, 0.6392, 0.6392],
+          "hex": "#a3a3a3",
           "alpha": 0.24
         },
         "$extensions": {
@@ -98,7 +98,7 @@
         "$value": "{palette.gray.50}"
       },
       "muted": {
-        "$value": "{palette.gray.400}"
+        "$value": "{palette.stone.300}"
       },
       "onEmphasis": {
         "$value": "{palette.gray.900}"
@@ -110,8 +110,8 @@
     "divider": {
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.6314, 0.6314, 0.6667],
-        "hex": "#a1a1aa",
+        "components": [0.6392, 0.6392, 0.6392],
+        "hex": "#a3a3a3",
         "alpha": 0.3
       },
       "$extensions": {
