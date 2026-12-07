@@ -64,12 +64,16 @@ test("every screen passes axe in all four themes", async ({ page }) => {
 });
 
 test("a running and a finished timer pass axe too", async ({ page }) => {
+  // A minute leaves axe time to check the running timer on a busy machine,
+  // and jumping the clock ends it without the wait.
+  await page.clock.install();
   await page.goto("/");
-  await page.getByRole("textbox", { name: "Minutes" }).fill("0");
-  await page.getByRole("textbox", { name: "Seconds" }).fill("1");
+  await page.getByRole("textbox", { name: "Minutes" }).fill("1");
+  await page.getByRole("textbox", { name: "Seconds" }).fill("0");
   await page.getByRole("button", { name: "Start" }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   expect(await violationsOn(page), "running").toEqual([]);
+  await page.clock.fastForward("01:00");
   await expect(page.getByRole("status")).toHaveText("Time's up");
   expect(await violationsOn(page), "done").toEqual([]);
   await page.getByRole("link", { name: "Stopwatch", exact: true }).click();
