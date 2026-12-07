@@ -1,0 +1,186 @@
+{
+  "$description": "Raw colours. The 2020 design's own colours sit beside a neutral grey scale. Components reference roles in light.tokens.json, never these directly.",
+  "palette": {
+    "$type": "color",
+    "gray": {
+      "0": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1.0, 1.0, 1.0],
+          "hex": "#ffffff"
+        }
+      },
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9804, 0.9804, 0.9804],
+          "hex": "#fafafa"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9569, 0.9569, 0.9608],
+          "hex": "#f4f4f5"
+        }
+      },
+      "200": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8941, 0.8941, 0.9059],
+          "hex": "#e4e4e7"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8314, 0.8314, 0.8471],
+          "hex": "#d4d4d8"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6314, 0.6314, 0.6667],
+          "hex": "#a1a1aa"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4431, 0.4431, 0.4784],
+          "hex": "#71717a"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3216, 0.3216, 0.3569],
+          "hex": "#52525b"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2471, 0.2471, 0.2745],
+          "hex": "#3f3f46"
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1529, 0.1529, 0.1647],
+          "hex": "#27272a"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0941, 0.0941, 0.1059],
+          "hex": "#18181b"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0392, 0.0392, 0.0392],
+          "hex": "#0a0a0a"
+        }
+      },
+      "1000": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0, 0.0, 0.0],
+          "hex": "#000000"
+        }
+      }
+    },
+    "blue": {
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2471, 0.5961, 0.9922],
+          "hex": "#3f98fd"
+        },
+        "$description": "The design's blue: the ring, the Start button and the current tab."
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0745, 0.4588, 0.8431],
+          "hex": "#1375d7"
+        },
+        "$description": "The design's blue, darkened at the same hue until text passes 4.5:1 on white."
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0, 0.3294, 0.7059],
+          "hex": "#0054b4"
+        },
+        "$description": "Darkened again, for 7:1."
+      }
+    },
+    "pink": {
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9294, 0.5451, 0.5451],
+          "hex": "#ed8b8b"
+        },
+        "$description": "The design's pink: the Restart button."
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7098, 0.349, 0.3569],
+          "hex": "#b5595b"
+        },
+        "$description": "The design's pink, darkened at the same hue until text passes 4.5:1 on white."
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5804, 0.2314, 0.2471],
+          "hex": "#943b3f"
+        },
+        "$description": "Darkened again, for 7:1."
+      }
+    },
+    "stone": {
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7255, 0.7216, 0.7216],
+          "hex": "#b9b8b8"
+        },
+        "$description": "The design's grey: the Pause button."
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4588, 0.4549, 0.4549],
+          "hex": "#757474"
+        },
+        "$description": "The design's grey, darkened until text passes 4.5:1 on white."
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3451, 0.3451, 0.3451],
+          "hex": "#585858"
+        },
+        "$description": "Darkened again, for 7:1."
+      }
+    },
+    "divider": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.4392, 0.4392, 0.4392],
+        "hex": "#707070",
+        "alpha": 0.4
+      },
+      "$description": "The design's hairline above the tab bar."
+    }
+  }
+}

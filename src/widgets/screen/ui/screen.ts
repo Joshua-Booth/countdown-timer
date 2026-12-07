@@ -1,0 +1,392 @@
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
+
+import * as stylex from "@stylexjs/stylex";
+
+import { AppRoute, type Tab, tabHref } from "#shared/routes";
+import {
+  color,
+  focus,
+  fontSize,
+  lineHeight,
+  radius,
+  space,
+} from "#shared/tokens.stylex";
+import {
+  icon,
+  icons,
+  page,
+  states,
+  sx,
+  type Tip,
+  tipGroup,
+  withTip,
+} from "#shared/ui";
+
+import { t } from "./copy.ts";
+
+// The media queries, written out here because StyleX reads them from this
+// file. `lint/__tests__/media-queries.test.ts` keeps every copy the same.
+// Room for the ring with the buttons beside it and the tabs along the top.
+const wide = "@media (min-width: 900px) and (min-height: 600px)";
+// Room besides for a column of laps next to the ring.
+const wider = "@media (min-width: 1240px) and (min-height: 600px)";
+
+export type TipKey = "back" | "settings";
+
+export interface ScreenTips<M> {
+  readonly open: TipKey | null;
+  readonly onOpen: (key: TipKey) => M;
+  readonly onClose: () => M;
+}
+
+export type Back<M> =
+  | { readonly label: string; readonly onClick: M }
+  | { readonly label: string; readonly href: string };
+
+export interface Screen<M> {
+  readonly title: string;
+  /** The tab this screen belongs to. Settings has none, and no tab bar. */
+  readonly tab: Tab | null;
+  readonly back: Back<M> | null;
+  readonly tips: ScreenTips<M>;
+  readonly body: Stage<M> | { readonly content: View.Content<M> };
+}
+
+// A tab's screen: the ring, the round buttons under it (or beside it, on a
+// wide screen), and anything that goes under them, such as laps.
+export interface Stage<M> {
+  readonly ring: View.Content<M>;
+  readonly buttons:
+    | { readonly one: View.Content<M> }
+    | { readonly left: View.Content<M>; readonly right: View.Content<M> };
+  readonly more?: View.Content<M> | null;
+}
+
+const tip = <M>(tips: ScreenTips<M>, key: TipKey, text: string): Tip<M> => ({
+  text,
+  open: tips.open === key,
+  onOpen: () => tips.onOpen(key),
+  onClose: () => tips.onClose(),
+});
+
+const backControl = <M>(h: Html.H<M>, back: Back<M>, tips: ScreenTips<M>) =>
+  withTip(h, "back-tip", tip(tips, "back", back.label), (trigger) => {
+    const control =
+      "href" in back
+        ? trigger(h.a).attr("href", back.href)
+        : trigger(h.button).attr("type", "button").on("click", back.onClick);
+    return control
+      .attr("aria-label", back.label)
+      .class(sx(styles.barButton, states.layer, styles.backButton))
+      .children(icon(h, icons.back));
+  });
+
+const settingsLink = <M>(h: Html.H<M>, tab: Tab, tips: ScreenTips<M>) =>
+  withTip(h, "settings-tip", tip(tips, "settings", t("settings")), (trigger) =>
+    trigger(h.a)
+      .attr("href", AppRoute.Settings.href({ search: { from: tab } }))
+      .attr("aria-label", t("settings"))
+      .class(sx(styles.barButton, states.layer, styles.settingsButton))
+      .children(icon(h, icons.settings))
+  );
+
+const tabLink = <M>(h: Html.H<M>, tab: Tab, current: Tab) =>
+  h.a
+    .attr("href", tabHref(tab))
+    .attr("aria-current", tab === current ? "page" : undefined)
+    .class(sx(styles.tab, states.layer, tab === current && styles.currentTab))
+    .children(
+      h.span
+        .class(sx(styles.tabIcon))
+        .children(
+          icon(
+            h,
+            tab === "timer" ? icons.timer : icons.stopwatch,
+            styles.tabSvg,
+            tab === current && styles.currentIcon
+          )
+        ),
+      h.span
+        .class(sx(styles.tabLabel))
+        .children(tab === "timer" ? t("timer") : t("stopwatch"))
+    );
+
+const tabBar = <M>(h: Html.H<M>, current: Tab) =>
+  h.nav
+    .attr("aria-label", t("tabs"))
+    .class(sx(styles.tabBar))
+    .children(
+      h.div
+        .class(sx(styles.tabs))
+        .children(
+          tabLink(h, "stopwatch", current),
+          tabLink(h, "timer", current)
+        )
+    );
+
+const buttonsOf = <M>(h: Html.H<M>, buttons: Stage<M>["buttons"]) =>
+  "one" in buttons
+    ? [h.div.class(sx(styles.one)).children(buttons.one)]
+    : [
+        h.div.class(sx(styles.left)).children(buttons.left),
+        h.div.class(sx(styles.right)).children(buttons.right),
+      ];
+
+const plainMain = <M>(h: Html.H<M>, title: string, content: View.Content<M>) =>
+  h.main
+    .attr("id", "main")
+    .class(sx(styles.plain))
+    .children(
+      h.h1.class(sx(styles.title, styles.plainTitle)).children(title),
+      content
+    );
+
+const stageMain = <M>(h: Html.H<M>, title: string, stage: Stage<M>) =>
+  h.main
+    .attr("id", "main")
+    .class(sx(styles.main))
+    .children(
+      h.h1.class(sx(styles.title)).children(title),
+      h.div.class(sx(styles.ring)).children(stage.ring),
+      ...buttonsOf(h, stage.buttons),
+      stage.more !== undefined &&
+        stage.more !== null &&
+        h.div.class(sx(styles.more)).children(stage.more)
+    );
+
+const header = <M>(h: Html.H<M>, s: Screen<M>) =>
+  tipGroup(
+    h,
+    h.header
+      .class(sx(styles.bar))
+      .children(
+        s.back !== null && backControl(h, s.back, s.tips),
+        s.tab !== null && settingsLink(h, s.tab, s.tips)
+      )
+  );
+
+export const screen = <M>(h: Html.H<M>, s: Screen<M>) =>
+  h.div
+    .class(sx(page.root, styles.screen, s.tab !== null && styles.withTabs))
+    .children(
+      s.tab !== null && tabBar(h, s.tab),
+      header(h, s),
+      "content" in s.body
+        ? plainMain(h, s.title, s.body.content)
+        : stageMain(h, s.title, s.body)
+    );
+
+// Phone sizes are the 2020 design's, measured from the top of the screen
+// under the status bar. The wide layout is new: tabs along the top, and the
+// buttons either side of a larger ring.
+const tabBarHeight = 102.5;
+const column = 184;
+
+const styles = stylex.create({
+  screen: {
+    boxSizing: "border-box",
+    minHeight: "100dvh",
+    display: { default: "block", [wide]: "grid" },
+    gridTemplateRows: { default: null, [wide]: "72px 1fr" },
+    gridTemplateColumns: { default: null, [wide]: "1fr" },
+  },
+  withTabs: {
+    paddingBottom: {
+      default: `calc(${tabBarHeight}px + env(safe-area-inset-bottom))`,
+      [wide]: 0,
+    },
+  },
+  bar: {
+    position: "relative",
+    height: { default: 60, [wide]: 72 },
+    gridRow: { default: null, [wide]: "1" },
+    gridColumn: { default: null, [wide]: "1" },
+  },
+  barButton: {
+    position: "absolute",
+    top: { default: 8, [wide]: 14 },
+    display: "grid",
+    placeItems: "center",
+    width: 44,
+    height: 44,
+    borderRadius: radius.lg,
+    color: color.text,
+    backgroundColor: "transparent",
+    borderWidth: 0,
+    padding: 0,
+    cursor: "pointer",
+    outline: {
+      default: "none",
+      ":focus-visible": `${focus.width} solid ${color.focus}`,
+    },
+    outlineOffset: -2,
+  },
+  backButton: {
+    insetInlineStart: { default: 17, [wide]: 24 },
+  },
+  settingsButton: {
+    insetInlineEnd: { default: 21, [wide]: 24 },
+  },
+  main: {
+    display: "grid",
+    justifyContent: "center",
+    gridTemplateColumns: {
+      default: `${column}px ${column}px`,
+      [wide]: "minmax(0, 1fr) auto 376px auto minmax(0, 1fr)",
+    },
+    gridTemplateRows: {
+      default: "12.8px 40px 29.87px 288.67px 63.17px auto auto",
+      [wide]: "8px 40px 32px 376px auto",
+    },
+    gridTemplateAreas: {
+      default: `". ." "title title" ". ." "ring ring" ". ." "left right" "more more"`,
+      [wide]: `". . . . ." ". title title title ." ". . . . ." ". left ring right ." ". more more more ."`,
+      [wider]: `". . . . ." ". title title title ." ". . . . ." ". left ring right more" ". . . . ."`,
+    },
+    columnGap: { default: 0, [wide]: space.stage },
+    alignContent: "start",
+    gridRow: { default: null, [wide]: "2" },
+    paddingInline: { default: 0, [wide]: space.xl },
+    paddingBottom: space.xl,
+    outline: "none",
+  },
+  plain: {
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 420px)",
+    justifyContent: "center",
+    alignContent: "start",
+    rowGap: space.xl,
+    paddingTop: space.md,
+    paddingInline: space.xl,
+    paddingBottom: space.xl,
+    gridRow: { default: null, [wide]: "2" },
+  },
+  title: {
+    gridArea: "title",
+    margin: 0,
+    fontSize: fontSize.title,
+    fontWeight: 700,
+    lineHeight: lineHeight.title,
+    letterSpacing: "0.02em",
+    textAlign: "center",
+  },
+  plainTitle: {
+    gridArea: "auto",
+  },
+  ring: {
+    gridArea: "ring",
+    justifySelf: "center",
+  },
+  left: {
+    gridArea: "left",
+    justifySelf: "center",
+    alignSelf: { default: "start", [wide]: "center" },
+  },
+  right: {
+    gridArea: "right",
+    justifySelf: "center",
+    alignSelf: { default: "start", [wide]: "center" },
+  },
+  one: {
+    gridColumn: { default: "1 / -1", [wide]: "3" },
+    gridRow: { default: "6", [wide]: "5" },
+    justifySelf: "center",
+    paddingTop: { default: 0, [wide]: space.xxl },
+  },
+  more: {
+    gridArea: "more",
+    paddingTop: { default: space.xl, [wider]: 0 },
+    justifySelf: { default: null, [wider]: "start" },
+    width: { default: null, [wider]: "100%" },
+    maxWidth: { default: null, [wider]: 280 },
+    alignSelf: { default: null, [wider]: "start" },
+    maxHeight: { default: null, [wider]: 376 },
+    overflowY: { default: null, [wider]: "auto" },
+  },
+  tabBar: {
+    position: { default: "fixed", [wide]: "static" },
+    insetInline: 0,
+    bottom: 0,
+    zIndex: 1,
+    height: {
+      default: `calc(${tabBarHeight}px + env(safe-area-inset-bottom))`,
+      [wide]: "auto",
+    },
+    gridRow: { default: null, [wide]: "1" },
+    gridColumn: { default: null, [wide]: "1" },
+    justifySelf: { default: null, [wide]: "center" },
+    alignSelf: { default: null, [wide]: "center" },
+    backgroundColor: { default: color.surface, [wide]: "transparent" },
+    // The drawn 0.33 hairline, with the soft shadow above it. A border would
+    // be drawn a whole pixel wide, so the line is a gradient.
+    backgroundImage: {
+      default: `linear-gradient(${color.divider}, ${color.divider})`,
+      [wide]: "none",
+    },
+    backgroundSize: "100% 0.33px",
+    backgroundRepeat: "no-repeat",
+    boxShadow: {
+      default: `0 -1px 2px ${color.shadowDivider}`,
+      [wide]: "none",
+    },
+  },
+  tabs: {
+    display: "grid",
+    justifyContent: "center",
+    gridTemplateColumns: {
+      default: `${column}px ${column}px`,
+      [wide]: "auto auto",
+    },
+    columnGap: { default: 0, [wide]: space.xs },
+    padding: { default: 0, [wide]: space.xs },
+    borderRadius: { default: 0, [wide]: radius.lg },
+    backgroundColor: {
+      default: "transparent",
+      [wide]: color.surfaceSubtle,
+    },
+  },
+  tab: {
+    display: "flex",
+    flexDirection: { default: "column", [wide]: "row" },
+    alignItems: "center",
+    justifySelf: "center",
+    gap: { default: 0, [wide]: space.sm },
+    minWidth: { default: 88, [wide]: 0 },
+    height: { default: 76, [wide]: 40 },
+    paddingInline: { default: 0, [wide]: space.lg },
+    borderRadius: radius.md,
+    color: color.text,
+    textDecoration: "none",
+    outline: {
+      default: "none",
+      ":focus-visible": `${focus.width} solid ${color.focus}`,
+    },
+    outlineOffset: { default: -2, [wide]: 0 },
+  },
+  currentTab: {
+    color: color.labelStart,
+    backgroundColor: { default: "transparent", [wide]: color.surface },
+  },
+  tabIcon: {
+    display: "grid",
+    placeItems: "center",
+    height: { default: 42, [wide]: 24 },
+    marginTop: { default: space.lg, [wide]: 0 },
+  },
+  tabSvg: {
+    color: color.text,
+    width: { default: null, [wide]: 20 },
+    height: { default: null, [wide]: 20 },
+  },
+  currentIcon: {
+    color: color.accent,
+  },
+  tabLabel: {
+    marginTop: { default: space.xs, [wide]: 0 },
+    fontSize: { default: fontSize.tab, [wide]: fontSize.sm },
+    fontWeight: 700,
+    lineHeight: { default: lineHeight.tab, [wide]: lineHeight.sm },
+    letterSpacing: "0.02em",
+  },
+});

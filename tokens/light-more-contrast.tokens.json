@@ -1,0 +1,40 @@
+{
+  "color": {
+    "text": {
+      "muted": {
+        "$value": "{palette.gray.800}"
+      },
+      "onEmphasisMuted": {
+        "$value": "{palette.gray.300}"
+      }
+    },
+    "label": {
+      "start": {
+        "$value": "{palette.blue.800}"
+      },
+      "restart": {
+        "$value": "{palette.pink.800}"
+      },
+      "pause": {
+        "$value": "{palette.stone.700}"
+      }
+    },
+    "divider": {
+      "$value": "{palette.gray.500}",
+      "$extensions": {
+        "nz.joshuabooth.contrast": {
+          "decorative": true
+        }
+      }
+    },
+    "control": {
+      "$value": "{palette.gray.700}"
+    },
+    "controlOn": {
+      "$value": "{palette.blue.800}"
+    },
+    "focus": {
+      "$value": "{palette.blue.800}"
+    }
+  }
+}

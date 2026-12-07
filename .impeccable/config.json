@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "lato",
+        "createdAt": "2026-12-07T01:42:19.571Z",
+        "reason": "design spec: the 2020 Timer.xd design sets Lato, and the user asked for the UI to look exactly like that design"
+      }
+    ]
+  }
+}

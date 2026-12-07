@@ -1,0 +1,90 @@
+import { assert, layer } from "@effect/vitest";
+import { Effect, Layer } from "effect";
+import { KeyValueStore } from "effect/persistence";
+import { TestClock } from "effect/testing";
+import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
+import { Locator, TestHost } from "effect/ui/testing";
+
+import { atUrl } from "#shared/testing";
+
+import { App, appProps } from "../app.ts";
+
+const appAt = (url: string) =>
+  Layer.merge(atUrl(url), KeyValueStore.layerMemory).pipe(
+    Layer.provideMerge(TestHost.layer())
+  );
+
+const button = (name: string) => HtmlLocator.role("button", { name });
+const time = (text: string) =>
+  Locator.and(HtmlLocator.role("timer"), Locator.text(text));
+const status = HtmlLocator.role("status");
+
+layer(appAt("/"), { buildPerTest: true })("App timer", (it) => {
+  it.effect("counts down from the set time, pauses, resumes and ends", () =>
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(App, appProps);
+      yield* play.click(button("Start"));
+      yield* play.expect(time("10 : 00")).toExist();
+
+      yield* TestClock.adjust("211500 millis");
+      yield* TestHost.settle;
+      yield* play.expect(time("06 : 29")).toExist();
+
+      yield* play.click(button("Pause"));
+      yield* play.expect(status).toHaveText("Paused");
+      yield* TestClock.adjust("5 minutes");
+      yield* TestHost.settle;
+      yield* play.expect(time("06 : 29")).toExist();
+
+      yield* play.click(button("Resume"));
+      yield* TestClock.adjust("389 seconds");
+      yield* TestHost.settle;
+      yield* play.expect(status).toHaveText("Time's up");
+      yield* play.expect(time("00 : 00")).toExist();
+
+      yield* play.click(button("Stop"));
+      yield* play
+        .expect(HtmlLocator.role("textbox", { name: "Minutes" }))
+        .toExist();
+    })
+  );
+
+  it.effect("keeps a running timer across a reload", () =>
+    Effect.gen(function* () {
+      const first = yield* HtmlPlay.make(App, appProps);
+      yield* first.click(button("Start"));
+      yield* TestHost.settle;
+      yield* TestClock.adjust("1 minute");
+      const props = yield* appProps;
+      assert.strictEqual(props.saved.timer._tag, "Running");
+      const second = yield* HtmlPlay.make(App, appProps);
+      yield* second.expect(time("09 : 00")).toExist();
+    })
+  );
+
+  it.effect("won't start from no time at all", () =>
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(App, appProps);
+      yield* play.type(HtmlLocator.role("textbox", { name: "Minutes" }), "0");
+      yield* play.expect(button("Start")).toHaveAttribute("disabled", "");
+    })
+  );
+});
+
+layer(appAt("/stopwatch"), { buildPerTest: true })("App stopwatch", (it) => {
+  it.effect("runs, laps and resets", () =>
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(App, appProps);
+      yield* play.click(button("Start"));
+      yield* TestClock.adjust("12340 millis");
+      yield* TestHost.settle;
+      yield* play.click(button("Lap"));
+      yield* play.expect(HtmlLocator.role("listitem")).toHaveCount(2);
+      yield* play.click(button("Pause"));
+      yield* play.expect(status).toHaveText("Paused");
+      yield* play.click(button("Reset"));
+      yield* play.expect(time("00 : 00.00")).toExist();
+      yield* play.expect(HtmlLocator.role("listitem")).toHaveCount(0);
+    })
+  );
+});

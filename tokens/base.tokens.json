@@ -1,0 +1,225 @@
+{
+  "space": {
+    "$type": "dimension",
+    "xxs": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "xs": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "sm": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "xl": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "xxl": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      }
+    },
+    "label": {
+      "$value": {
+        "value": 9.5,
+        "unit": "px"
+      },
+      "$description": "From a round button to its label, as drawn."
+    },
+    "stage": {
+      "$value": {
+        "value": 72,
+        "unit": "px"
+      },
+      "$description": "Between the ring and the buttons beside it, on a wide screen."
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "sm": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "full": {
+      "$value": {
+        "value": 999,
+        "unit": "px"
+      },
+      "$description": "A pill, such as a switch's track."
+    }
+  },
+  "fontSize": {
+    "$type": "dimension",
+    "xs": {
+      "$value": {
+        "value": 13,
+        "unit": "px"
+      },
+      "$description": "Key hints under the buttons."
+    },
+    "tab": {
+      "$value": {
+        "value": 11.333,
+        "unit": "px"
+      },
+      "$description": "Tab labels, as drawn: 34pt at 3x."
+    },
+    "sm": {
+      "$value": {
+        "value": 15,
+        "unit": "px"
+      }
+    },
+    "body": {
+      "$value": {
+        "value": 17,
+        "unit": "px"
+      },
+      "$description": "Settings rows."
+    },
+    "label": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$description": "Labels under the round buttons, as drawn: 60pt at 3x."
+    },
+    "title": {
+      "$value": {
+        "value": 33.333,
+        "unit": "px"
+      },
+      "$description": "The page title, as drawn: 100pt at 3x."
+    },
+    "display": {
+      "$value": {
+        "value": 60,
+        "unit": "px"
+      },
+      "$description": "The time inside the ring, as drawn: 180pt at 3x."
+    },
+    "displayWide": {
+      "$value": {
+        "value": 78,
+        "unit": "px"
+      },
+      "$description": "The time inside the larger ring on a wide screen."
+    },
+    "fraction": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      },
+      "$description": "A stopwatch's hundredths, beside the time."
+    },
+    "fractionWide": {
+      "$value": {
+        "value": 36,
+        "unit": "px"
+      },
+      "$description": "A stopwatch's hundredths on a wide screen."
+    }
+  },
+  "lineHeight": {
+    "$type": "dimension",
+    "xs": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "tab": {
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      }
+    },
+    "sm": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "body": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "label": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "title": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      }
+    }
+  },
+  "control": {
+    "$type": "dimension",
+    "height": {
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "$description": "The smallest touch target."
+    },
+    "borderWidth": {
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    }
+  },
+  "focus": {
+    "$type": "dimension",
+    "width": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    }
+  }
+}

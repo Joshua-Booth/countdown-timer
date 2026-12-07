@@ -1,0 +1,24 @@
+node_modules/
+dist/
+storybook-static/
+*.tsbuildinfo
+
+# Local data and tool output
+.stryker-tmp/
+reports/
+coverage/
+__screenshots__/
+.playwright-cli/
+.impeccable/*.cache.json
+*.log
+
+# Secrets and personal settings
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+.DS_Store
+
+# The global gitignore leaves out .vscode/, which this project keeps.
+!/.vscode/

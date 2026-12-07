@@ -1,0 +1,251 @@
+{
+  "$description": "Colour roles. Each role's contrast rule lives here; the other themes only change values.",
+  "color": {
+    "$type": "color",
+    "surface": {
+      "default": {
+        "$value": "{palette.gray.0}",
+        "$description": "The page."
+      },
+      "subtle": {
+        "$value": "{palette.gray.100}",
+        "$description": "A row or field that sits on the page."
+      },
+      "emphasis": {
+        "$value": "{palette.gray.900}",
+        "$description": "A tooltip's background."
+      }
+    },
+    "overlay": {
+      "hover": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4431, 0.4431, 0.4784],
+          "hex": "#71717a",
+          "alpha": 0.1
+        },
+        "$extensions": {
+          "nz.joshuabooth.contrast": {
+            "decorative": true
+          }
+        },
+        "$description": "Under the pointer."
+      },
+      "pressed": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4431, 0.4431, 0.4784],
+          "hex": "#71717a",
+          "alpha": 0.15
+        },
+        "$extensions": {
+          "nz.joshuabooth.contrast": {
+            "decorative": true
+          }
+        },
+        "$description": "Pressed."
+      },
+      "$description": "See-through tints painted over a control's own background."
+    },
+    "shadow": {
+      "tooltip": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0, 0.0, 0.0],
+          "hex": "#000000",
+          "alpha": 0.24
+        },
+        "$extensions": {
+          "nz.joshuabooth.contrast": {
+            "decorative": true
+          }
+        },
+        "$description": "Under a tooltip."
+      },
+      "divider": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0, 0.0, 0.0],
+          "hex": "#000000",
+          "alpha": 0.05
+        },
+        "$extensions": {
+          "nz.joshuabooth.contrast": {
+            "decorative": true
+          }
+        },
+        "$description": "The soft edge above the tab bar's hairline."
+      }
+    },
+    "text": {
+      "default": {
+        "$value": "{palette.gray.1000}",
+        "$extensions": {
+          "nz.joshuabooth.contrast": {
+            "minimum": 4.5,
+            "against": ["{color.surface.default}", "{color.surface.subtle}"],
+            "moreContrastMinimum": 7
+          }
+        },
+        "$description": "Titles, the time and the tabs, black as drawn."
+      },
+      "muted": {
+        "$value": "{palette.gray.600}",
+        "$extensions": {
+          "nz.joshuabooth.contrast": {
+            "minimum": 4.5,
+            "against": ["{color.surface.default}", "{color.surface.subtle}"],
+            "moreContrastMinimum": 7
+          }
+        },
+        "$description": "Secondary text, such as a setting's description."
+      },
+      "onEmphasis": {
+        "$value": "{palette.gray.50}",
+        "$extensions": {
+          "nz.joshuabooth.contrast": {
+            "minimum": 4.5,
+            "against": ["{color.surface.emphasis}"],
+            "moreContrastMinimum": 7
+          }
+        },
+        "$description": "Text on a tooltip."
+      },
+      "onEmphasisMuted": {
+        "$value": "{palette.gray.400}",
+        "$extensions": {
+          "nz.joshuabooth.contrast": {
+            "minimum": 4.5,
+            "against": ["{color.surface.emphasis}"],
+            "moreContrastMinimum": 7
+          }
+        },
+        "$description": "A tooltip's key hint."
+      }
+    },
+    "divider": {
+      "$value": "{palette.divider}",
+      "$extensions": {
+        "nz.joshuabooth.contrast": {
+          "decorative": true
+        }
+      },
+      "$description": "The hairline above the tab bar."
+    },
+    "accent": {
+      "$value": "{palette.blue.500}",
+      "$extensions": {
+        "nz.joshuabooth.contrast": {
+          "decorative": true
+        }
+      },
+      "$description": "The ring, the Start button and the current tab's icon. The time and the labels carry the meaning, so it needn't contrast."
+    },
+    "restart": {
+      "$value": "{palette.pink.400}",
+      "$extensions": {
+        "nz.joshuabooth.contrast": {
+          "decorative": true
+        }
+      },
+      "$description": "The Restart and Reset buttons, and the ring once time is up."
+    },
+    "pause": {
+      "$value": "{palette.stone.300}",
+      "$extensions": {
+        "nz.joshuabooth.contrast": {
+          "decorative": true
+        }
+      },
+      "$description": "The Pause and Stop buttons."
+    },
+    "onFill": {
+      "$value": "{palette.gray.0}",
+      "$extensions": {
+        "nz.joshuabooth.contrast": {
+          "decorative": true
+        }
+      },
+      "$description": "Icons on the round buttons. Each button's label names it."
+    },
+    "edge": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.4392, 0.4392, 0.4392],
+        "hex": "#707070",
+        "alpha": 0.7
+      },
+      "$extensions": {
+        "nz.joshuabooth.contrast": {
+          "decorative": true
+        }
+      },
+      "$description": "The round buttons' hairline edge, as drawn."
+    },
+    "label": {
+      "start": {
+        "$value": "{palette.blue.700}",
+        "$extensions": {
+          "nz.joshuabooth.contrast": {
+            "minimum": 4.5,
+            "against": ["{color.surface.default}"],
+            "moreContrastMinimum": 7
+          }
+        },
+        "$description": "Labels under blue buttons, and the current tab's label."
+      },
+      "restart": {
+        "$value": "{palette.pink.700}",
+        "$extensions": {
+          "nz.joshuabooth.contrast": {
+            "minimum": 4.5,
+            "against": ["{color.surface.default}"],
+            "moreContrastMinimum": 7
+          }
+        },
+        "$description": "Labels under pink buttons."
+      },
+      "pause": {
+        "$value": "{palette.stone.600}",
+        "$extensions": {
+          "nz.joshuabooth.contrast": {
+            "minimum": 4.5,
+            "against": ["{color.surface.default}"],
+            "moreContrastMinimum": 7
+          }
+        },
+        "$description": "Labels under grey buttons."
+      }
+    },
+    "control": {
+      "$value": "{palette.gray.500}",
+      "$extensions": {
+        "nz.joshuabooth.contrast": {
+          "minimum": 3,
+          "against": ["{color.surface.default}", "{color.surface.subtle}"]
+        }
+      },
+      "$description": "A switch's track when off, and a field's border."
+    },
+    "controlOn": {
+      "$value": "{palette.blue.700}",
+      "$extensions": {
+        "nz.joshuabooth.contrast": {
+          "minimum": 3,
+          "against": ["{color.surface.default}", "{color.surface.subtle}"]
+        }
+      },
+      "$description": "A switch's track when on."
+    },
+    "focus": {
+      "$value": "{palette.blue.700}",
+      "$extensions": {
+        "nz.joshuabooth.contrast": {
+          "minimum": 3,
+          "against": ["{color.surface.default}", "{color.surface.subtle}"]
+        }
+      },
+      "$description": "The focus ring."
+    }
+  }
+}

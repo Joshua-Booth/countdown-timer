@@ -1,0 +1,7 @@
+allowBuilds:
+  esbuild: true
+# pnpm 12 waits a day before it installs a new release. This project doesn't.
+minimumReleaseAge: 0
+permissions:
+  lefthook:
+    build: false

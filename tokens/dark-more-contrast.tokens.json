@@ -1,0 +1,31 @@
+{
+  "color": {
+    "surface": {
+      "default": {
+        "$value": "{palette.gray.1000}"
+      },
+      "subtle": {
+        "$value": "{palette.gray.950}"
+      }
+    },
+    "text": {
+      "default": {
+        "$value": "{palette.gray.0}"
+      },
+      "muted": {
+        "$value": "{palette.gray.200}"
+      }
+    },
+    "divider": {
+      "$value": "{palette.gray.400}",
+      "$extensions": {
+        "nz.joshuabooth.contrast": {
+          "decorative": true
+        }
+      }
+    },
+    "control": {
+      "$value": "{palette.gray.300}"
+    }
+  }
+}
