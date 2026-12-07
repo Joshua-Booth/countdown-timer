@@ -139,15 +139,14 @@ const popupOf = (h: H, dialog: Parts, tipOpen: boolean, sound: boolean) => {
   );
 };
 
-// A held Enter or Space repeats. Opened by one, the dialog moves focus to
-// the switch, and the repeats would press it over and over, so they're
-// cancelled while it's open.
-const heldKeys = HtmlSubscription.onDocument(
+// A button presses on each repeat of a held Enter. Opened by one, the dialog
+// moves focus to the switch, where the repeats would flip it over and over,
+// so they're cancelled while it's open. Space presses on keyup, so its
+// repeats press nothing.
+const heldEnter = HtmlSubscription.onDocument(
   "keydown",
   ({ key, repeat }) =>
-    repeat && (key === "Enter" || key === " ")
-      ? SettingsDialogMessage.HeldKey()
-      : undefined,
+    repeat && key === "Enter" ? SettingsDialogMessage.HeldKey() : undefined,
   { preventDefault: true }
 );
 
@@ -174,7 +173,7 @@ export const SettingsDialog = Html.component({
     ClosedTip: ($) => $.evolve({ tip: false }),
     HeldKey: ($) => $.model,
   },
-  subscriptions: ($) => [$.props.open && heldKeys],
+  subscriptions: ($) => [$.props.open && heldEnter],
   view: (h, model) =>
     Dialog(h, {
       props: {
