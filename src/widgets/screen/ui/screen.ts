@@ -85,11 +85,16 @@ const tip = <M>(tips: ScreenTips<M>, key: TipKey, text: string): Tip<M> => ({
 // a held Enter doesn't press it again. Until then, each Space keydown, and
 // each repeat of Enter, only shuts the button's tip. That's a message, so the
 // key is cancelled: the page's Space shortcut skips it, and the browser
-// doesn't press the button as well.
+// doesn't press the button as well. Space with Ctrl, Alt or Meta is left to
+// the browser, which presses the button itself.
+const plainSpace = ({ key, ctrl, alt, meta }: Html.KeyPayload) =>
+  key === " " && !ctrl && !alt && !meta;
 const keyDown =
   <M>(tips: ScreenTips<M>) =>
-  ({ key, repeat }: Html.KeyPayload) =>
-    key === " " || (key === "Enter" && repeat) ? tips.onClose() : undefined;
+  (event: Html.KeyPayload) =>
+    plainSpace(event) || (event.key === "Enter" && event.repeat)
+      ? tips.onClose()
+      : undefined;
 const spaceUp = <M>(message: M) =>
   HtmlKeyboard.shortcuts([{ key: " ", message }]);
 

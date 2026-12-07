@@ -106,6 +106,42 @@ test("a held Enter on the gear opens it and leaves Sound alone", async ({
   await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
 });
 
+// Close shuts the dialog on the first keydown and gives focus back to the
+// gear, which the repeats would press to open it again.
+test("a held Enter on Close shuts it for good", async ({ page }) => {
+  await page.goto("/stopwatch");
+  const gear = page.getByRole("button", { name: "Settings" });
+  await gear.click();
+  await page.getByRole("button", { name: "Close" }).focus();
+  await page.keyboard.down("Enter");
+  await expect(gear).toBeFocused();
+  await page.keyboard.down("Enter");
+  await frames(page, 10);
+  await page.keyboard.up("Enter");
+  await expect(page.getByRole("dialog", { name: "Settings" })).toBeHidden();
+  await expect(gear).toBeFocused();
+});
+
+// The browser presses a button on Space with a modifier held, as it does
+// without one.
+test("Ctrl+Space on the gear opens it", async ({ page }) => {
+  await page.goto("/stopwatch");
+  await page.getByRole("button", { name: "Settings" }).focus();
+  await page.keyboard.down("Control");
+  await page.keyboard.press(" ");
+  await page.keyboard.up("Control");
+  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Start", exact: true })
+  ).toBeVisible();
+});
+
+test("an old /settings link opens the timer", async ({ page }) => {
+  await page.goto("/settings");
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", { name: "Timer" })).toBeVisible();
+});
+
 test("Space on the gear opens it rather than starting the stopwatch", async ({
   page,
 }) => {
