@@ -1,1 +1,1 @@
-export { SettingsDialog, SettingsDialogEvents } from "./ui/settings-dialog.ts";
+export { SettingsDialog } from "./ui/settings-dialog.ts";

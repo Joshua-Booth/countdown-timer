@@ -209,6 +209,13 @@ const styles = stylex.create({
     borderTopRightRadius: radius.lg,
     borderBottomLeftRadius: { default: 0, [wide]: radius.lg },
     borderBottomRightRadius: { default: 0, [wide]: radius.lg },
+    // A hairline keeps the card apart from a dark page, where the shadow
+    // barely shows. A sheet only needs it along its top.
+    borderStyle: "solid",
+    borderColor: color.divider,
+    borderTopWidth: 1,
+    borderInlineWidth: { default: 0, [wide]: 1 },
+    borderBottomWidth: { default: 0, [wide]: 1 },
     backgroundColor: color.surface,
     color: color.text,
     boxShadow: {
