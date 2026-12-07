@@ -16,7 +16,12 @@ const at = (
   state: timer.Timer,
   extra: Partial<{ minutes: number | null; seconds: number | null }> = {}
 ) => ({
-  props: { timer: state, setting: { ...setting, ...extra }, now },
+  props: {
+    timer: state,
+    setting: { ...setting, ...extra },
+    now,
+    settingsOpen: false,
+  },
   layer: atUrl("/"),
 });
 

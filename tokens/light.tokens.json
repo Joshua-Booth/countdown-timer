@@ -75,6 +75,34 @@
           }
         },
         "$description": "The soft edge above the tab bar's hairline."
+      },
+      "dialog": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0, 0.0, 0.0],
+          "hex": "#000000",
+          "alpha": 0.16
+        },
+        "$extensions": {
+          "nz.joshuabooth.contrast": {
+            "decorative": true
+          }
+        },
+        "$description": "Under a dialog."
+      },
+      "backdrop": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0, 0.0, 0.0],
+          "hex": "#000000",
+          "alpha": 0.32
+        },
+        "$extensions": {
+          "nz.joshuabooth.contrast": {
+            "decorative": true
+          }
+        },
+        "$description": "Over the page behind a dialog."
       }
     },
     "text": {

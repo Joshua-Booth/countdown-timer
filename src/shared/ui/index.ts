@@ -3,6 +3,7 @@
 import "./fonts/fonts.css";
 import "./base.css";
 
+export { PressMethod, pressMethod, settingsDialogId } from "./dialog.ts";
 export { icon } from "./icon.ts";
 export * as icons from "./icons.ts";
 export { page } from "./page.ts";

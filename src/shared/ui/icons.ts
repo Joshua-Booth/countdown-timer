@@ -41,6 +41,18 @@ export const settings: IconShape = {
   ],
 };
 
+// Feather's x, at the scale and stroke the design drew Feather's gear.
+export const close: IconShape = {
+  width: 19.85,
+  height: 19.85,
+  parts: [
+    {
+      d: "M 14.89,4.96 L 4.96,14.89 M 4.96,4.96 L 14.89,14.89",
+      stroke: 1.67,
+    },
+  ],
+};
+
 export const restart: IconShape = {
   width: 25.45,
   height: 25.45,

@@ -14,7 +14,7 @@ const lapped = [31_420, 64_050, 92_880, 130_110, 161_700].reduce(
 );
 
 const at = (state: stopwatch.Stopwatch) => ({
-  props: { stopwatch: state, now },
+  props: { stopwatch: state, now, settingsOpen: false },
   layer: atUrl("/stopwatch"),
 });
 

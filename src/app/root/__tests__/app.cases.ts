@@ -32,7 +32,6 @@ const at = (url: string, saved: Partial<Saved> = {}) => ({
 export const AppCases = Case.make(App, {
   timer: at("/"),
   stopwatch: at("/stopwatch"),
-  settings: at("/settings?from=stopwatch"),
   notFound: at("/clock"),
   timeUpOnStopwatch: at("/stopwatch", {
     timer: timer.finish(timer.start(minute, designNow - minute), designNow),

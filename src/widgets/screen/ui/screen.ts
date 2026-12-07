@@ -2,8 +2,9 @@ import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 
 import * as stylex from "@stylexjs/stylex";
+import { DialogTrigger } from "effect/ui/kit";
 
-import { AppRoute, type Tab, tabHref } from "#shared/routes";
+import { type Tab, tabHref } from "#shared/routes";
 import {
   color,
   focus,
@@ -16,6 +17,9 @@ import {
   icon,
   icons,
   page,
+  type PressMethod,
+  pressMethod,
+  settingsDialogId,
   states,
   sx,
   type Tip,
@@ -40,17 +44,24 @@ export interface ScreenTips<M> {
   readonly onClose: () => M;
 }
 
-export type Back<M> =
-  | { readonly label: string; readonly onClick: M }
-  | { readonly label: string; readonly href: string };
+export interface Back<M> {
+  readonly label: string;
+  readonly onClick: M;
+}
+
+// The gear, which opens the settings dialog the app draws.
+export interface Settings<M> {
+  readonly open: boolean;
+  readonly onOpen: (method: PressMethod) => M;
+}
 
 export interface Screen<M> {
   readonly title: string;
-  /** The tab this screen belongs to. Settings has none, and no tab bar. */
-  readonly tab: Tab | null;
+  readonly tab: Tab;
   readonly back: Back<M> | null;
+  readonly settings: Settings<M>;
   readonly tips: ScreenTips<M>;
-  readonly body: Stage<M> | { readonly content: View.Content<M> };
+  readonly body: Stage<M>;
 }
 
 // A tab's screen: the ring, the round buttons under it (or beside it, on a
@@ -70,24 +81,35 @@ const tip = <M>(tips: ScreenTips<M>, key: TipKey, text: string): Tip<M> => ({
   onClose: () => tips.onClose(),
 });
 
-const backControl = <M>(h: Html.H<M>, back: Back<M>, tips: ScreenTips<M>) =>
-  withTip(h, "back-tip", tip(tips, "back", back.label), (trigger) => {
-    const control =
-      "href" in back
-        ? trigger(h.a).attr("href", back.href)
-        : trigger(h.button).attr("type", "button").on("click", back.onClick);
-    return control
+const backButton = <M>(h: Html.H<M>, back: Back<M>, tips: ScreenTips<M>) =>
+  withTip(h, "back-tip", tip(tips, "back", back.label), (trigger) =>
+    trigger(h.button)
+      .attr("type", "button")
       .attr("aria-label", back.label)
       .class(sx(styles.barButton, states.layer, styles.backButton))
-      .children(icon(h, icons.back));
-  });
+      .on("click", back.onClick)
+      .children(icon(h, icons.back))
+  );
 
-const settingsLink = <M>(h: Html.H<M>, tab: Tab, tips: ScreenTips<M>) =>
+// DialogTrigger gives the gear the dialog's ARIA, and points the dialog back
+// at it to return focus. The click is chained after it, as the tooltip's
+// trigger already handles one, which DialogTrigger's own would refuse.
+const settingsButton = <M>(
+  h: Html.H<M>,
+  settings: Settings<M>,
+  tips: ScreenTips<M>
+) =>
   withTip(h, "settings-tip", tip(tips, "settings", t("settings")), (trigger) =>
-    trigger(h.a)
-      .attr("href", AppRoute.Settings.href({ search: { from: tab } }))
+    DialogTrigger(h, {
+      element: trigger(h.button),
+      props: { open: settings.open, popupId: settingsDialogId },
+    })
+      .attr("type", "button")
       .attr("aria-label", t("settings"))
       .class(sx(styles.barButton, states.layer, styles.settingsButton))
+      .on("click", ({ pointerType }) =>
+        settings.onOpen(pressMethod(pointerType))
+      )
       .children(icon(h, icons.settings))
   );
 
@@ -133,15 +155,6 @@ const buttonsOf = <M>(h: Html.H<M>, buttons: Stage<M>["buttons"]) =>
         h.div.class(sx(styles.right)).children(buttons.right),
       ];
 
-const plainMain = <M>(h: Html.H<M>, title: string, content: View.Content<M>) =>
-  h.main
-    .attr("id", "main")
-    .class(sx(styles.plain))
-    .children(
-      h.h1.class(sx(styles.title, styles.plainTitle)).children(title),
-      content
-    );
-
 const stageMain = <M>(h: Html.H<M>, title: string, stage: Stage<M>) =>
   h.main
     .attr("id", "main")
@@ -161,21 +174,15 @@ const header = <M>(h: Html.H<M>, s: Screen<M>) =>
     h.header
       .class(sx(styles.bar))
       .children(
-        s.back !== null && backControl(h, s.back, s.tips),
-        s.tab !== null && settingsLink(h, s.tab, s.tips)
+        s.back !== null && backButton(h, s.back, s.tips),
+        settingsButton(h, s.settings, s.tips)
       )
   );
 
 export const screen = <M>(h: Html.H<M>, s: Screen<M>) =>
   h.div
-    .class(sx(page.root, styles.screen, s.tab !== null && styles.withTabs))
-    .children(
-      s.tab !== null && tabBar(h, s.tab),
-      header(h, s),
-      "content" in s.body
-        ? plainMain(h, s.title, s.body.content)
-        : stageMain(h, s.title, s.body)
-    );
+    .class(sx(page.root, styles.screen))
+    .children(tabBar(h, s.tab), header(h, s), stageMain(h, s.title, s.body));
 
 // Phone sizes are the 2020 design's, measured from the top of the screen
 // under the status bar. The wide layout is new: tabs along the top, and the
@@ -192,8 +199,6 @@ const styles = stylex.create({
     display: { default: "block", [wide]: "grid" },
     gridTemplateRows: { default: null, [wide]: "72px 1fr" },
     gridTemplateColumns: { default: null, [wide]: "1fr" },
-  },
-  withTabs: {
     paddingBottom: {
       default: `calc(${tabBarHeight}px + env(safe-area-inset-bottom))`,
       [wide]: 0,
@@ -256,17 +261,6 @@ const styles = stylex.create({
     paddingBottom: space.xl,
     outline: "none",
   },
-  plain: {
-    display: "grid",
-    gridTemplateColumns: "minmax(0, 420px)",
-    justifyContent: "center",
-    alignContent: "start",
-    rowGap: space.xl,
-    paddingTop: space.md,
-    paddingInline: space.xl,
-    paddingBottom: space.xl,
-    gridRow: { default: null, [wide]: "2" },
-  },
   title: {
     gridArea: "title",
     margin: 0,
@@ -275,9 +269,6 @@ const styles = stylex.create({
     lineHeight: lineHeight.title,
     letterSpacing: "0.02em",
     textAlign: "center",
-  },
-  plainTitle: {
-    gridArea: "auto",
   },
   ring: {
     gridArea: "ring",

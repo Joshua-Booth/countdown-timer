@@ -24,7 +24,6 @@ interface Axe {
 const screens = (page: Page) => [
   { path: "/", ready: page.getByRole("button", { name: "Start" }) },
   { path: "/stopwatch", ready: page.getByRole("button", { name: "Start" }) },
-  { path: "/settings", ready: page.getByRole("switch", { name: "Sound" }) },
   {
     path: "/clock",
     ready: page.getByRole("heading", { name: "Page not found" }),
@@ -60,6 +59,19 @@ test("every screen passes axe in all four themes", async ({ page }) => {
         `${path}, ${theme.colorScheme}, contrast ${theme.contrast}`
       ).toEqual([]);
     }
+  }
+});
+
+test("the settings dialog passes axe in all four themes", async ({ page }) => {
+  for (const theme of themes) {
+    await page.emulateMedia(theme);
+    await page.goto("/");
+    await page.getByRole("button", { name: "Settings" }).click();
+    await expect(page.getByRole("switch", { name: "Sound" })).toBeFocused();
+    expect(
+      await violationsOn(page),
+      `${theme.colorScheme}, contrast ${theme.contrast}`
+    ).toEqual([]);
   }
 });
 
