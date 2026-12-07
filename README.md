@@ -1,6 +1,6 @@
 # Timer
 
-A countdown timer and stopwatch, built from a design I posted on Instagram in 2020. The app follows the design, with a set-time screen, a stopwatch, a settings screen and a desktop layout added for the states the design didn't cover.
+A countdown timer and stopwatch, built from a design I posted on Instagram in 2020. The app follows the design, with a set-time screen, a stopwatch, a settings screen and a desktop layout added for the states the design didn't cover. Try it at [jb-countdown-timer.netlify.app](https://jb-countdown-timer.netlify.app).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png" />
