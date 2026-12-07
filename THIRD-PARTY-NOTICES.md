@@ -14,7 +14,7 @@ The 2020 design drew its icons from three sets, and the states it didn't draw ad
 
 - Ionicons v4, MIT licence, copyright (c) 2015-present Ionic (http://ionic.io/): pause, stopwatch, timer, play, lap (the flag), up and down.
 - Font Awesome Free, icons under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), by Fonticons, Inc. (https://fontawesome.com): restart (undo-alt) and stop.
-- Feather, MIT licence, copyright (c) 2013-2017 Cole Bemis: settings.
+- Feather, MIT licence, copyright (c) 2013-2017 Cole Bemis: settings and close (x).
 
 The MIT licence, for Ionicons and Feather:
 

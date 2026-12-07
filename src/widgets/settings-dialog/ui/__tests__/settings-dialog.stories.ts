@@ -1,10 +1,10 @@
-import { SettingsPageCases as Cases } from "./settings-page.cases.ts";
+import { SettingsDialogCases as Cases } from "./settings-dialog.cases.ts";
 
 import { fromCase } from "#.storybook/cases";
 import preview from "#.storybook/preview";
 
 const meta = preview.meta({
-  title: "pages/SettingsPage",
+  title: "widgets/SettingsDialog",
   parameters: { layout: "fullscreen" },
 });
 

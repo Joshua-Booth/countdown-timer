@@ -2,16 +2,15 @@ import { defineNamespace } from "#shared/i18n";
 
 export const en = {
   title: "Settings",
-  backToTimer: "Back to the timer",
-  backToStopwatch: "Back to the stopwatch",
+  close: "Close",
   sound: "Sound",
   soundDescription: "Play a chime when the timer ends.",
 } as const;
 
 declare module "i18next" {
   interface ResourceNamespaceMap {
-    "pages/settings": typeof en;
+    "widgets/settings-dialog": typeof en;
   }
 }
 
-export const t = defineNamespace("pages/settings", en);
+export const t = defineNamespace("widgets/settings-dialog", en);

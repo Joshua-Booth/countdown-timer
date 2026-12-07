@@ -24,7 +24,15 @@ import {
   radius,
   space,
 } from "#shared/tokens.stylex";
-import { icon, icons, ring, roundButton, states, sx } from "#shared/ui";
+import {
+  icon,
+  icons,
+  ring,
+  roundButton,
+  states,
+  sx,
+  PressMethod,
+} from "#shared/ui";
 
 import { t } from "./copy.ts";
 
@@ -42,6 +50,7 @@ export const TimerAction = Schema.Literals([
 export type TimerAction = typeof TimerAction.Type;
 
 export const TimerPageEvents = UiSchema.TaggedEnum({
+  OpenedSettings: { method: PressMethod },
   Asked: { action: TimerAction },
   ChangedSetting: { setting: Setting },
 });
@@ -51,6 +60,7 @@ export const TimerPageMessage = UiSchema.TaggedEnum({
   PressedPrimary: {},
   ChangedMinutes: { value: Schema.NullOr(Schema.Finite) },
   ChangedSeconds: { value: Schema.NullOr(Schema.Finite) },
+  PressedSettings: { method: PressMethod },
   OpenedTip: { key: Schema.Literals(["back", "settings"]) },
   ClosedTip: {},
 });
@@ -257,6 +267,7 @@ export const TimerPage = Html.component({
     timer: Timer,
     setting: Setting,
     now: Schema.Finite,
+    settingsOpen: Schema.Boolean,
   }),
   model: Schema.Struct({
     tip: Schema.NullOr(Schema.Literals(["back", "settings"])),
@@ -285,6 +296,8 @@ export const TimerPage = Html.component({
           setting: { ...$.props.setting, seconds: value },
         })
       ),
+    PressedSettings: ($, { method }) =>
+      $.evolve({ tip: null }).emit(TimerPageEvents.OpenedSettings({ method })),
     OpenedTip: ($, { key }) => $.evolve({ tip: key }),
     ClosedTip: ($) => $.evolve({ tip: null }),
   },
@@ -298,6 +311,11 @@ export const TimerPage = Html.component({
       back: ready
         ? null
         : { label: t("changeTime"), onClick: pressed("cancel") },
+      settings: {
+        open: h.props.settingsOpen,
+        onOpen: (method: PressMethod) =>
+          TimerPageMessage.PressedSettings({ method }),
+      },
       tips: {
         open: model.tip,
         onOpen: (key: TipKey) => TimerPageMessage.OpenedTip({ key }),

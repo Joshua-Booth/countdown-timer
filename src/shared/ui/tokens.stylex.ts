@@ -65,6 +65,8 @@ export const color = stylex.defineVars({
   overlayPressed: "light-dark(#71717a26, #a1a1aa3d)",
   shadowTooltip: "light-dark(#0000003d, #00000099)",
   shadowDivider: "light-dark(#0000000d, #00000066)",
+  shadowDialog: "light-dark(#00000029, #00000099)",
+  shadowBackdrop: "light-dark(#00000052, #00000099)",
   text: {
     default: "light-dark(#000000, #fafafa)",
     "@media (prefers-contrast: more)": "light-dark(#000000, #ffffff)",

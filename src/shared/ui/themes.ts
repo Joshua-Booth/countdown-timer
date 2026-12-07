@@ -11,6 +11,8 @@ const colorMoreContrast = stylex.createTheme(color, {
   overlayPressed: "light-dark(#71717a26, #a1a1aa3d)",
   shadowTooltip: "light-dark(#0000003d, #00000099)",
   shadowDivider: "light-dark(#0000000d, #00000066)",
+  shadowDialog: "light-dark(#00000029, #00000099)",
+  shadowBackdrop: "light-dark(#00000052, #00000099)",
   text: "light-dark(#000000, #ffffff)",
   textMuted: "light-dark(#27272a, #e4e4e7)",
   textOnEmphasis: "light-dark(#fafafa, #18181b)",

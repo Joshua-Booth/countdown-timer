@@ -9,7 +9,7 @@ import { type Lap, stopwatch, Stopwatch } from "#entities/stopwatch";
 
 import { spokenParts, stopwatchFace } from "#shared/lib";
 import { color, fontSize, lineHeight, space } from "#shared/tokens.stylex";
-import { icons, ring, roundButton, sx } from "#shared/ui";
+import { icons, ring, roundButton, sx, PressMethod } from "#shared/ui";
 
 import { t } from "./copy.ts";
 
@@ -27,6 +27,7 @@ export const StopwatchAction = Schema.Literals([
 export type StopwatchAction = typeof StopwatchAction.Type;
 
 export const StopwatchPageEvents = UiSchema.TaggedEnum({
+  OpenedSettings: { method: PressMethod },
   Asked: { action: StopwatchAction },
 });
 
@@ -34,6 +35,7 @@ export const StopwatchPageMessage = UiSchema.TaggedEnum({
   Pressed: { action: StopwatchAction },
   PressedPrimary: {},
   PressedSecondary: {},
+  PressedSettings: { method: PressMethod },
   OpenedTip: { key: Schema.Literals(["back", "settings"]) },
   ClosedTip: {},
 });
@@ -185,6 +187,7 @@ export const StopwatchPage = Html.component({
   props: Schema.Struct({
     stopwatch: Stopwatch,
     now: Schema.Finite,
+    settingsOpen: Schema.Boolean,
   }),
   model: Schema.Struct({
     tip: Schema.NullOr(Schema.Literals(["back", "settings"])),
@@ -210,6 +213,10 @@ export const StopwatchPage = Html.component({
         ? $.model
         : $.emit(StopwatchPageEvents.Asked({ action }));
     },
+    PressedSettings: ($, { method }) =>
+      $.evolve({ tip: null }).emit(
+        StopwatchPageEvents.OpenedSettings({ method })
+      ),
     OpenedTip: ($, { key }) => $.evolve({ tip: key }),
     ClosedTip: ($) => $.evolve({ tip: null }),
   },
@@ -220,6 +227,11 @@ export const StopwatchPage = Html.component({
       title: t("title"),
       tab: "stopwatch",
       back: null,
+      settings: {
+        open: h.props.settingsOpen,
+        onOpen: (method: PressMethod) =>
+          StopwatchPageMessage.PressedSettings({ method }),
+      },
       tips: {
         open: model.tip,
         onOpen: (key: TipKey) => StopwatchPageMessage.OpenedTip({ key }),

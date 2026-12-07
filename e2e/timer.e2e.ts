@@ -13,7 +13,7 @@ const setTime = async (page: Page, minutes: string, seconds: string) => {
 
 // The clock runs while the page loads, then stops, so only runFor moves it.
 // Left running, a busy machine adds real time between steps, and the
-// countdown can be seconds behind what the test expects.
+// countdown can show seconds less than the test expects.
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-07T09:40:00Z") });
   await page.goto("/");
@@ -123,5 +123,14 @@ test("a timer that ends on another tab shows a banner that stops it", async ({
   await banner.getByRole("button", { name: "Stop" }).click();
   await expect(banner).toBeHidden();
   await page.getByRole("link", { name: "Timer", exact: true }).click();
+  await expect(button(page, "Start")).toBeVisible();
+});
+
+test("Space on Change the time goes back rather than pausing", async ({
+  page,
+}) => {
+  await button(page, "Start").click();
+  await page.getByRole("button", { name: "Change the time" }).focus();
+  await page.keyboard.press(" ");
   await expect(button(page, "Start")).toBeVisible();
 });

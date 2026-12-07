@@ -15,7 +15,12 @@ const setting: Setting = { minutes: 10, seconds: 0 };
 const running = timer.start(10 * minute, 0);
 
 const pageWith = (state: timer.Timer, set: Setting = setting) =>
-  Story.make(TimerPage, { timer: state, setting: set, now: 0 });
+  Story.make(TimerPage, {
+    timer: state,
+    setting: set,
+    now: 0,
+    settingsOpen: false,
+  });
 
 describe("TimerPage", () => {
   it.effect("asks for the next step of each state from the big button", () =>

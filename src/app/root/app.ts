@@ -10,9 +10,10 @@ import {
 } from "effect/ui";
 import { Html, HtmlHead, HtmlSubscription } from "effect/ui/html";
 
-import { SettingsPage } from "#pages/settings";
 import { StopwatchAction, StopwatchPage } from "#pages/stopwatch";
 import { TimerAction, TimerPage } from "#pages/timer";
+
+import { SettingsDialog } from "#widgets/settings-dialog";
 
 import { Stopwatch, stopwatch } from "#entities/stopwatch";
 import { durationOf, Setting, Timer, timer } from "#entities/timer";
@@ -28,7 +29,7 @@ import {
   radius,
   space,
 } from "#shared/tokens.stylex";
-import { sx } from "#shared/ui";
+import { PressMethod, sx } from "#shared/ui";
 
 import { Alarm, type AlarmAction } from "./alarm.ts";
 import { t } from "./copy.ts";
@@ -45,6 +46,8 @@ export const AppMessage = UiSchema.TaggedEnum({
   DidStopwatch: { action: StopwatchAction, now: Schema.Finite },
   ChangedSetting: { setting: Setting },
   ChangedSound: { on: Schema.Boolean },
+  OpenedSettings: { method: PressMethod },
+  ClosedSettings: {},
 });
 type Message = typeof AppMessage.Type;
 type H = Html.H<Message>;
@@ -143,6 +146,8 @@ const AppModel = Schema.Struct({
   sound: Schema.Boolean,
   now: Schema.Finite,
   visible: Schema.Boolean,
+  // How the gear opened the settings dialog, or null while it's shut.
+  settings: Schema.NullOr(PressMethod),
 });
 
 const saved = (model: Model): Saved => ({
@@ -164,8 +169,6 @@ const pageTitle = (route: AppRoute) => {
       return t("timer");
     case "Stopwatch":
       return t("stopwatch");
-    case "Settings":
-      return t("settings");
     case "NotFound":
       return t("notFound");
   }
@@ -232,8 +235,14 @@ const routeView = (h: H, model: Model) =>
     Timer: () =>
       TimerPage(h, {
         key: "timer",
-        props: { timer: model.timer, setting: model.setting, now: model.now },
+        props: {
+          timer: model.timer,
+          setting: model.setting,
+          now: model.now,
+          settingsOpen: model.settings !== null,
+        },
         onEmit: {
+          OpenedSettings: ({ method }) => AppMessage.OpenedSettings({ method }),
           Asked: ({ action }) => AppMessage.AskedTimer({ action }),
           ChangedSetting: ({ setting }) =>
             AppMessage.ChangedSetting({ setting }),
@@ -242,17 +251,14 @@ const routeView = (h: H, model: Model) =>
     Stopwatch: () =>
       StopwatchPage(h, {
         key: "stopwatch",
-        props: { stopwatch: model.stopwatch, now: model.now },
-        onEmit: {
-          Asked: ({ action }) => AppMessage.AskedStopwatch({ action }),
+        props: {
+          stopwatch: model.stopwatch,
+          now: model.now,
+          settingsOpen: model.settings !== null,
         },
-      }),
-    Settings: (settings) =>
-      SettingsPage(h, {
-        key: "settings",
-        props: { sound: model.sound, from: settings.search.from ?? "timer" },
         onEmit: {
-          ChangedSound: ({ on }) => AppMessage.ChangedSound({ on }),
+          OpenedSettings: ({ method }) => AppMessage.OpenedSettings({ method }),
+          Asked: ({ action }) => AppMessage.AskedStopwatch({ action }),
         },
       }),
     NotFound: () => notFound(h),
@@ -288,10 +294,11 @@ export const AppNoDeps = Html.component({
     ...$.props.saved,
     now: $.props.now,
     visible: true,
+    settings: null,
   }),
   update: {
     ChangedRoute: ($, { route }) =>
-      $.evolve({ route }).viewTransition(["navigate"]),
+      $.evolve({ route, settings: null }).viewTransition(["navigate"]),
     ChangedVisibility: ($, { visible }) => $.evolve({ visible }),
     Ticked: ($, { now }) => {
       const { next, commands } = advance($.model, now);
@@ -336,6 +343,8 @@ export const AppNoDeps = Html.component({
       const next: Model = { ...$.model, sound: on };
       return $.evolve(next).run(save(next), ...(on ? [] : [alarm("silence")]));
     },
+    OpenedSettings: ($, { method }) => $.evolve({ settings: method }),
+    ClosedSettings: ($) => $.evolve({ settings: null }),
   },
   subscriptions: ({ model }) => [
     Router.subscription(AppRoute, model.route, (route) =>
@@ -363,7 +372,19 @@ export const AppNoDeps = Html.component({
       model.timer._tag === "Done" &&
         model.route._tag !== "Timer" &&
         timeUpBanner(h),
-      routeView(h, model)
+      routeView(h, model),
+      SettingsDialog(h, {
+        key: "settings",
+        props: {
+          open: model.settings !== null,
+          openMethod: model.settings,
+          sound: model.sound,
+        },
+        onEmit: {
+          ChangedSound: ({ on }) => AppMessage.ChangedSound({ on }),
+          Closed: () => AppMessage.ClosedSettings(),
+        },
+      })
     ),
 });
 

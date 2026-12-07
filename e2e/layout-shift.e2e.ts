@@ -177,3 +177,34 @@ test("starting, pausing and resuming the stopwatch moves nothing", async ({
     await where(heading, time, circle(page, "Lap"), circle(page, "Pause"))
   ).toEqual(ready);
 });
+
+test("opening and closing settings moves nothing behind it", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // Short enough that the page scrolls, and scrolled a little, so locking the
+  // scroll mustn't jump it. Only a little, as Playwright would scroll the gear
+  // back into view to click it. Playwright's browsers draw scrollbars over
+  // the page, so this can't see a scrollbar's width coming or going.
+  const width = page.viewportSize()?.width ?? 375;
+  await page.setViewportSize({ width, height: 480 });
+  await page.goto("/");
+  await page.evaluate(() => window.scrollTo(0, 6));
+  expect(await page.evaluate(() => window.scrollY)).toBe(6);
+
+  const gear = button(page, "Settings");
+  const dialog = page.getByRole("dialog", { name: "Settings" });
+  const behind = () =>
+    where(
+      gear,
+      page.getByRole("heading", { name: "Timer" }),
+      circle(page, "Start")
+    );
+  const shut = await behind();
+  await gear.click();
+  await expect(dialog).toBeVisible();
+  expect(await behind()).toEqual(shut);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  expect(await behind()).toEqual(shut);
+});

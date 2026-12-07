@@ -14,7 +14,11 @@ const running = stopwatch.start(stopwatch.idle, 0);
 const paused = stopwatch.pause(running, 5000);
 
 const pageWith = (state: stopwatch.Stopwatch) =>
-  Story.make(StopwatchPage, { stopwatch: state, now: 5000 });
+  Story.make(StopwatchPage, {
+    stopwatch: state,
+    now: 5000,
+    settingsOpen: false,
+  });
 
 describe("StopwatchPage", () => {
   it.effect("starts, pauses and resumes from the big button", () =>

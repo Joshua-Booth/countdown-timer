@@ -1,0 +1,10 @@
+import { DialogInteraction } from "effect/ui/kit";
+
+// The settings dialog's id. The gear in each screen's header points at it, so
+// the dialog gives focus back to the gear when it closes.
+export const settingsDialogId = "settings-dialog";
+
+// How a button was pressed. The kit's dialog reads it to decide where focus
+// goes when it opens.
+export const PressMethod = DialogInteraction;
+export type PressMethod = typeof PressMethod.Type;
