@@ -9,6 +9,7 @@ export const en = {
   lapButton: "Lap",
   paused: "Paused",
   laps: "Laps",
+  noLaps: "No laps yet",
   lap: "Lap {{number}}",
   fastest: "Fastest",
   slowest: "Slowest",

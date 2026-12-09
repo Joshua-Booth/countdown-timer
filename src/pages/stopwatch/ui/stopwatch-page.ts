@@ -16,7 +16,7 @@ import { t } from "./copy.ts";
 // The media queries, written out here because StyleX reads them from this
 // file. `lint/__tests__/media-queries.test.ts` keeps every copy the same.
 const wide = "@media (min-width: 900px) and (min-height: 600px)";
-const wider = "@media (min-width: 1240px) and (min-height: 600px)";
+const wider = "@media (min-width: 1024px) and (min-height: 600px)";
 
 export const StopwatchAction = Schema.Literals([
   "start",
@@ -110,13 +110,25 @@ const lapRow = (h: H, lap: Pick<Lap, "number" | "time" | "mark">) =>
       h.span.class(sx(styles.lapTime)).children(lapFace(lap.time))
     );
 
-const laps = (h: H, state: Stopwatch, now: number) => {
-  const done = stopwatch.laps(state);
-  if (done.length === 0 && stopwatch.status(state) !== "running") {
-    return null;
-  }
-  const current = stopwatch.currentLap(state, now);
-  return h.section
+// While it's stopped with no laps done, before the first Start, after a
+// reset or paused before the first lap, there are no laps to show.
+const noLaps = (state: Stopwatch) =>
+  stopwatch.laps(state).length === 0 && stopwatch.status(state) !== "running";
+
+// Shown only beside the ring, which keeps the room for laps while there are
+// none, so it says so.
+const lapList = (h: H, state: Stopwatch, now: number) =>
+  noLaps(state)
+    ? h.p.class(sx(styles.noLaps)).children(t("noLaps"))
+    : h.ol
+        .class(sx(styles.lapList))
+        .children(
+          lapRow(h, { ...stopwatch.currentLap(state, now), mark: null }),
+          ...stopwatch.laps(state).map((lap) => lapRow(h, lap))
+        );
+
+const laps = (h: H, state: Stopwatch, now: number) =>
+  h.section
     .attr("aria-labelledby", "laps-title")
     .class(sx(styles.laps))
     .children(
@@ -124,14 +136,8 @@ const laps = (h: H, state: Stopwatch, now: number) => {
         .attr("id", "laps-title")
         .class(sx(styles.lapsTitle))
         .children(t("laps")),
-      h.ol
-        .class(sx(styles.lapList))
-        .children(
-          lapRow(h, { ...current, mark: null }),
-          ...done.map((lap) => lapRow(h, lap))
-        )
+      lapList(h, state, now)
     );
-};
 
 const buttonsFor = (h: H, state: Stopwatch) => {
   const status = stopwatch.status(state);
@@ -244,7 +250,7 @@ export const StopwatchPage = Html.component({
           display(h, state, now)
         ),
         buttons: buttonsFor(h, state),
-        more: laps(h, state, now),
+        panel: { content: laps(h, state, now), empty: noLaps(state) },
       },
     });
   },
@@ -284,7 +290,11 @@ const styles = stylex.create({
     letterSpacing: "0.03em",
     color: color.labelPause,
   },
+  // Beside the ring, the heading stays put and the list scrolls under it.
   laps: {
+    display: { default: null, [wider]: "flex" },
+    flexDirection: { default: null, [wider]: "column" },
+    minHeight: { default: null, [wider]: 0 },
     width: { default: 311, [wide]: 360, [wider]: "100%" },
     marginInline: { default: "auto", [wider]: 0 },
   },
@@ -298,12 +308,24 @@ const styles = stylex.create({
     color: color.textMuted,
   },
   lapList: {
+    minHeight: { default: null, [wider]: 0 },
+    overflowY: { default: null, [wider]: "auto" },
     margin: 0,
     padding: 0,
     listStyle: "none",
     borderTopWidth: 0.33,
     borderTopStyle: "solid",
     borderTopColor: color.divider,
+  },
+  noLaps: {
+    margin: 0,
+    paddingBlock: space.md,
+    borderTopWidth: 0.33,
+    borderTopStyle: "solid",
+    borderTopColor: color.divider,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
+    color: color.textMuted,
   },
   lap: {
     display: "flex",

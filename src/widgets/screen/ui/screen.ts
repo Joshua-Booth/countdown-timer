@@ -32,8 +32,8 @@ import { t } from "./copy.ts";
 // file. `lint/__tests__/media-queries.test.ts` keeps every copy the same.
 // Room for the ring with the buttons beside it and the tabs along the top.
 const wide = "@media (min-width: 900px) and (min-height: 600px)";
-// Room besides for a column of laps next to the ring.
-const wider = "@media (min-width: 1240px) and (min-height: 600px)";
+// Room besides for a panel, such as laps, beside the ring.
+const wider = "@media (min-width: 1024px) and (min-height: 600px)";
 
 export type TipKey = "back" | "settings";
 
@@ -68,13 +68,21 @@ export interface Screen<M> {
 }
 
 // A tab's screen: the ring, the round buttons under it (or beside it, on a
-// wide screen), and anything that goes under them, such as laps.
+// wide screen), and a panel such as laps.
 export interface Stage<M> {
   readonly ring: View.Content<M>;
   readonly buttons:
     | { readonly one: View.Content<M> }
     | { readonly left: View.Content<M>; readonly right: View.Content<M> };
-  readonly more?: View.Content<M> | null;
+  readonly panel?: Panel<M>;
+}
+
+// Under the buttons, or beside the ring on a wider screen. There the room
+// for it stays while it's empty, so the ring doesn't move as it fills, and
+// elsewhere an empty one is left out.
+export interface Panel<M> {
+  readonly content: View.Content<M>;
+  readonly empty: boolean;
 }
 
 const tip = <M>(tips: ScreenTips<M>, key: TipKey, text: string): Tip<M> => ({
@@ -201,18 +209,21 @@ const buttonsOf = <M>(h: Html.H<M>, buttons: Stage<M>["buttons"]) =>
         h.div.class(sx(styles.right)).children(buttons.right),
       ];
 
+const panelOf = <M>(h: Html.H<M>, panel: Panel<M>) =>
+  h.div
+    .class(sx(styles.panel, panel.empty && styles.panelEmpty))
+    .children(panel.content);
+
 const stageMain = <M>(h: Html.H<M>, s: Screen<M>) =>
   h.main
     .attr("id", "main")
-    .class(sx(styles.main))
+    .class(sx(styles.main, s.body.panel !== undefined && styles.mainWithPanel))
     .children(
       h.h1.class(sx(styles.title, styles.titleHidden)).children(s.title),
       h.div.class(sx(styles.ring)).children(s.body.ring),
       ...buttonsOf(h, s.body.buttons),
       s.back !== null && backBelow(h, s.back, s.tips),
-      s.body.more !== undefined &&
-        s.body.more !== null &&
-        h.div.class(sx(styles.more)).children(s.body.more)
+      s.body.panel !== undefined && panelOf(h, s.body.panel)
     );
 
 const header = <M>(h: Html.H<M>, s: Screen<M>) =>
@@ -243,6 +254,18 @@ const circle = 63;
 const barWide = 72;
 const ringWide = 376;
 const belowWide = 152;
+// The panel beside the ring on a wider screen.
+const panelWider = 256;
+
+// The button columns are as wide as a button's circle, whatever its label.
+// A longer label, like Resume, hangs over both sides evenly, so nothing
+// moves when a label changes.
+const columnsPhone = `${column}px ${column}px`;
+const columnsWide = `minmax(0, 1fr) ${circle}px ${ringWide}px ${circle}px minmax(0, 1fr)`;
+const areasPhone = `". ." "title title" ". ." "ring ring" ". ." "left right" "panel panel"`;
+// A wide screen's second row is the room under the ring, for Start or
+// Change the time.
+const areasWide = `". left ring right ." ". . . . ." ". panel panel panel ."`;
 
 const styles = stylex.create({
   screen: {
@@ -288,7 +311,7 @@ const styles = stylex.create({
   // Sits where Start does, the same way down, so the ring stays put.
   backBelow: {
     display: { default: "none", [wide]: "inline-flex" },
-    gridColumn: { default: null, [wide]: "3" },
+    gridColumn: { default: null, [wide]: "ring" },
     gridRow: { default: null, [wide]: "2" },
     justifySelf: "center",
     alignSelf: "start",
@@ -320,24 +343,12 @@ const styles = stylex.create({
   main: {
     display: "grid",
     justifyContent: "center",
-    gridTemplateColumns: {
-      default: `${column}px ${column}px`,
-      // The button columns are as wide as a button's circle, whatever its
-      // label. A longer label, like Resume, hangs over both sides evenly, so
-      // nothing moves when a label changes.
-      [wide]: `minmax(0, 1fr) ${circle}px ${ringWide}px ${circle}px minmax(0, 1fr)`,
-    },
-    // A wide screen's second row is the room under the ring, for Start or
-    // Change the time.
+    gridTemplateColumns: { default: columnsPhone, [wide]: columnsWide },
     gridTemplateRows: {
       default: "12.8px 40px 29.87px 288.67px 63.17px auto auto",
       [wide]: `${ringWide}px auto auto`,
     },
-    gridTemplateAreas: {
-      default: `". ." "title title" ". ." "ring ring" ". ." "left right" "more more"`,
-      [wide]: `". left ring right ." ". . . . ." ". more more more ."`,
-      [wider]: `". left ring right more" ". . . . ." ". . . . ."`,
-    },
+    gridTemplateAreas: { default: areasPhone, [wide]: areasWide },
     columnGap: { default: 0, [wide]: space.stage },
     alignContent: "start",
     gridRow: { default: null, [wide]: "2" },
@@ -350,6 +361,20 @@ const styles = stylex.create({
     paddingInline: { default: 0, [wide]: space.xl },
     paddingBottom: space.xl,
     outline: "none",
+  },
+  // On a wider screen the panel joins the row, and the ring and its buttons
+  // move over so the whole row sits in the middle.
+  mainWithPanel: {
+    gridTemplateColumns: {
+      default: columnsPhone,
+      [wide]: columnsWide,
+      [wider]: `${circle}px ${ringWide}px ${circle}px ${panelWider}px`,
+    },
+    gridTemplateAreas: {
+      default: areasPhone,
+      [wide]: areasWide,
+      [wider]: `"left ring right panel" ". . . ." ". . . ."`,
+    },
   },
   title: {
     gridArea: "title",
@@ -385,20 +410,23 @@ const styles = stylex.create({
     alignSelf: { default: "start", [wide]: "center" },
   },
   one: {
-    gridColumn: { default: "1 / -1", [wide]: "3" },
+    gridColumn: { default: "1 / -1", [wide]: "ring" },
     gridRow: { default: "6", [wide]: "2" },
     justifySelf: "center",
     paddingTop: { default: 0, [wide]: space.xxl },
   },
-  more: {
-    gridArea: "more",
-    paddingTop: { default: space.xl, [wider]: 0 },
-    justifySelf: { default: null, [wider]: "start" },
-    width: { default: null, [wider]: "100%" },
-    maxWidth: { default: null, [wider]: 280 },
+  // Beside the ring it's no taller than the ring, and its content can
+  // scroll inside it.
+  panel: {
+    gridArea: "panel",
+    display: { default: null, [wider]: "flex" },
+    flexDirection: { default: null, [wider]: "column" },
     alignSelf: { default: null, [wider]: "start" },
     maxHeight: { default: null, [wider]: ringWide },
-    overflowY: { default: null, [wider]: "auto" },
+    paddingTop: { default: space.xl, [wider]: 0 },
+  },
+  panelEmpty: {
+    display: { default: "none", [wider]: "flex" },
   },
   tabBar: {
     position: { default: "fixed", [wide]: "static" },
