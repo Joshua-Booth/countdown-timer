@@ -110,7 +110,8 @@ const lapRow = (h: H, lap: Pick<Lap, "number" | "time" | "mark">) =>
       h.span.class(sx(styles.lapTime)).children(lapFace(lap.time))
     );
 
-// Until the first Start, or after a reset, there are no laps to show.
+// While it's stopped with no laps done, before the first Start, after a
+// reset or paused before the first lap, there are no laps to show.
 const noLaps = (state: Stopwatch) =>
   stopwatch.laps(state).length === 0 && stopwatch.status(state) !== "running";
 
