@@ -43,6 +43,9 @@ export interface ScreenTips<M> {
   readonly onClose: () => M;
 }
 
+// A way back from the screen, such as Change the time. A phone draws it as
+// the design's chevron in the header. A wide screen has room to say what it
+// does, so there it's a labelled button under the ring.
 export interface Back<M> {
   readonly label: string;
   // Whether a key pressed it, so the screen can move focus on from it.
@@ -99,17 +102,39 @@ const spaceUp =
 const fromKey = (pointerType: string) =>
   pointerType !== "mouse" && pointerType !== "touch" && pointerType !== "pen";
 
-const backButton = <M>(h: Html.H<M>, back: Back<M>, tips: ScreenTips<M>) =>
-  withTip(h, "back-tip", tip(tips, "back", back.label), (trigger) =>
+// Both of Back's buttons press it the same way, from a pointer or a key.
+const backPress = <M>(back: Back<M>, tips: ScreenTips<M>) => ({
+  click: ({ pointerType }: Html.PointerPayload) =>
+    back.onPress(fromKey(pointerType)),
+  keydown: keyDown(tips),
+  keyup: spaceUp(back.onPress(true)),
+});
+
+const backButton = <M>(h: Html.H<M>, back: Back<M>, tips: ScreenTips<M>) => {
+  const press = backPress(back, tips);
+  return withTip(h, "back-tip", tip(tips, "back", back.label), (trigger) =>
     trigger(h.button)
       .attr("type", "button")
       .attr("aria-label", back.label)
       .class(sx(styles.barButton, states.layer, styles.backButton))
-      .on("click", ({ pointerType }) => back.onPress(fromKey(pointerType)))
-      .on("keydown", keyDown(tips), { preventDefault: true })
-      .on("keyup", spaceUp(back.onPress(true)), { preventDefault: true })
+      .on("click", press.click)
+      .on("keydown", press.keydown, { preventDefault: true })
+      .on("keyup", press.keyup, { preventDefault: true })
       .children(icon(h, icons.back))
   );
+};
+
+// Back on a wide screen, where only one of the two buttons shows at a time.
+const backBelow = <M>(h: Html.H<M>, back: Back<M>, tips: ScreenTips<M>) => {
+  const press = backPress(back, tips);
+  return h.button
+    .attr("type", "button")
+    .class(sx(styles.backBelow, states.layer))
+    .on("click", press.click)
+    .on("keydown", press.keydown, { preventDefault: true })
+    .on("keyup", press.keyup, { preventDefault: true })
+    .children(back.label);
+};
 
 // DialogTrigger gives the gear the dialog's ARIA, points the dialog back at
 // it to return focus, and says whether a click came from a pointer or a key.
@@ -176,17 +201,18 @@ const buttonsOf = <M>(h: Html.H<M>, buttons: Stage<M>["buttons"]) =>
         h.div.class(sx(styles.right)).children(buttons.right),
       ];
 
-const stageMain = <M>(h: Html.H<M>, title: string, stage: Stage<M>) =>
+const stageMain = <M>(h: Html.H<M>, s: Screen<M>) =>
   h.main
     .attr("id", "main")
     .class(sx(styles.main))
     .children(
-      h.h1.class(sx(styles.title)).children(title),
-      h.div.class(sx(styles.ring)).children(stage.ring),
-      ...buttonsOf(h, stage.buttons),
-      stage.more !== undefined &&
-        stage.more !== null &&
-        h.div.class(sx(styles.more)).children(stage.more)
+      h.h1.class(sx(styles.title, styles.titleHidden)).children(s.title),
+      h.div.class(sx(styles.ring)).children(s.body.ring),
+      ...buttonsOf(h, s.body.buttons),
+      s.back !== null && backBelow(h, s.back, s.tips),
+      s.body.more !== undefined &&
+        s.body.more !== null &&
+        h.div.class(sx(styles.more)).children(s.body.more)
     );
 
 const header = <M>(h: Html.H<M>, s: Screen<M>) =>
@@ -203,22 +229,27 @@ const header = <M>(h: Html.H<M>, s: Screen<M>) =>
 export const screen = <M>(h: Html.H<M>, s: Screen<M>) =>
   h.div
     .class(sx(page.root, styles.screen))
-    .children(tabBar(h, s.tab), header(h, s), stageMain(h, s.title, s.body));
+    .children(tabBar(h, s.tab), header(h, s), stageMain(h, s));
 
 // Phone sizes are the 2020 design's, measured from the top of the screen
 // under the status bar. The wide layout is new: tabs along the top, and the
-// buttons either side of a larger ring.
+// buttons either side of a larger ring, in the middle of the window.
 const tabBarHeight = 102.5;
 const column = 184;
 // The width of a round button's circle.
 const circle = 63;
+// On a wide screen: the bar's height, the ring's size, and the room under
+// the ring for Start or Change the time, its gap included.
+const barWide = 72;
+const ringWide = 376;
+const belowWide = 152;
 
 const styles = stylex.create({
   screen: {
     boxSizing: "border-box",
     minHeight: "100dvh",
     display: { default: "block", [wide]: "grid" },
-    gridTemplateRows: { default: null, [wide]: "72px 1fr" },
+    gridTemplateRows: { default: null, [wide]: `${barWide}px 1fr` },
     gridTemplateColumns: { default: null, [wide]: "1fr" },
     paddingBottom: {
       default: `calc(${tabBarHeight}px + env(safe-area-inset-bottom))`,
@@ -227,7 +258,7 @@ const styles = stylex.create({
   },
   bar: {
     position: "relative",
-    height: { default: 60, [wide]: 72 },
+    height: { default: 60, [wide]: barWide },
     gridRow: { default: null, [wide]: "1" },
     gridColumn: { default: null, [wide]: "1" },
   },
@@ -251,7 +282,37 @@ const styles = stylex.create({
     outlineOffset: -2,
   },
   backButton: {
-    insetInlineStart: { default: 17, [wide]: 24 },
+    display: { default: "grid", [wide]: "none" },
+    insetInlineStart: 17,
+  },
+  // Sits where Start does, the same way down, so the ring stays put.
+  backBelow: {
+    display: { default: "none", [wide]: "inline-flex" },
+    gridColumn: { default: null, [wide]: "3" },
+    gridRow: { default: null, [wide]: "2" },
+    justifySelf: "center",
+    alignSelf: "start",
+    alignItems: "center",
+    height: 40,
+    marginTop: space.xxl,
+    paddingBlock: 0,
+    paddingInline: space.lg,
+    borderWidth: 0,
+    borderRadius: radius.lg,
+    backgroundColor: color.surfaceSubtle,
+    color: color.text,
+    fontFamily: "inherit",
+    fontSize: fontSize.sm,
+    fontWeight: 700,
+    lineHeight: lineHeight.sm,
+    letterSpacing: "0.02em",
+    whiteSpace: "nowrap",
+    cursor: "pointer",
+    outline: {
+      default: "none",
+      ":focus-visible": `${focus.width} solid ${color.focus}`,
+    },
+    outlineOffset: 2,
   },
   settingsButton: {
     insetInlineEnd: { default: 21, [wide]: 24 },
@@ -264,20 +325,28 @@ const styles = stylex.create({
       // The button columns are as wide as a button's circle, whatever its
       // label. A longer label, like Resume, hangs over both sides evenly, so
       // nothing moves when a label changes.
-      [wide]: `minmax(0, 1fr) ${circle}px 376px ${circle}px minmax(0, 1fr)`,
+      [wide]: `minmax(0, 1fr) ${circle}px ${ringWide}px ${circle}px minmax(0, 1fr)`,
     },
+    // A wide screen's second row is the room under the ring, for Start or
+    // Change the time.
     gridTemplateRows: {
       default: "12.8px 40px 29.87px 288.67px 63.17px auto auto",
-      [wide]: "8px 40px 32px 376px auto",
+      [wide]: `${ringWide}px auto auto`,
     },
     gridTemplateAreas: {
       default: `". ." "title title" ". ." "ring ring" ". ." "left right" "more more"`,
-      [wide]: `". . . . ." ". title title title ." ". . . . ." ". left ring right ." ". more more more ."`,
-      [wider]: `". . . . ." ". title title title ." ". . . . ." ". left ring right more" ". . . . ."`,
+      [wide]: `". left ring right ." ". . . . ." ". more more more ."`,
+      [wider]: `". left ring right more" ". . . . ." ". . . . ."`,
     },
     columnGap: { default: 0, [wide]: space.stage },
     alignContent: "start",
     gridRow: { default: null, [wide]: "2" },
+    // The ring and the room under it sit in the middle of the window, a set
+    // height whatever shows, so the ring doesn't move as the buttons change.
+    paddingTop: {
+      default: 0,
+      [wide]: `max(${space.xl}, calc((100dvh - ${barWide + ringWide + belowWide}px) / 2))`,
+    },
     paddingInline: { default: 0, [wide]: space.xl },
     paddingBottom: space.xl,
     outline: "none",
@@ -290,6 +359,16 @@ const styles = stylex.create({
     lineHeight: lineHeight.title,
     letterSpacing: "0.02em",
     textAlign: "center",
+  },
+  // A wide screen's tabs name the screen just above, so its heading is left
+  // for screen readers.
+  titleHidden: {
+    position: { default: null, [wide]: "absolute" },
+    width: { default: null, [wide]: 1 },
+    height: { default: null, [wide]: 1 },
+    overflow: { default: null, [wide]: "hidden" },
+    clipPath: { default: null, [wide]: "inset(50%)" },
+    whiteSpace: { default: null, [wide]: "nowrap" },
   },
   ring: {
     gridArea: "ring",
@@ -307,7 +386,7 @@ const styles = stylex.create({
   },
   one: {
     gridColumn: { default: "1 / -1", [wide]: "3" },
-    gridRow: { default: "6", [wide]: "5" },
+    gridRow: { default: "6", [wide]: "2" },
     justifySelf: "center",
     paddingTop: { default: 0, [wide]: space.xxl },
   },
@@ -318,7 +397,7 @@ const styles = stylex.create({
     width: { default: null, [wider]: "100%" },
     maxWidth: { default: null, [wider]: 280 },
     alignSelf: { default: null, [wider]: "start" },
-    maxHeight: { default: null, [wider]: 376 },
+    maxHeight: { default: null, [wider]: ringWide },
     overflowY: { default: null, [wider]: "auto" },
   },
   tabBar: {

@@ -115,6 +115,16 @@ test("Back cancels the countdown", async ({ page }) => {
   ).not.toBeFocused();
 });
 
+// A wide window has room to say what it does, so it's words under the ring
+// rather than the phone's chevron in the header.
+test("a wide window says Change the time under the ring", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await button(page, "Start").click();
+  await expect(
+    page.getByRole("main").getByRole("button", { name: "Change the time" })
+  ).toHaveText("Change the time");
+});
+
 // Change the time goes as it's pressed, so without this a keyboard user would
 // be left at the top of the page.
 for (const key of ["Enter", " "]) {
