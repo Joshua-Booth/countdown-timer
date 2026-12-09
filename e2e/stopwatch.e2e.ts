@@ -39,6 +39,27 @@ test("runs, laps, pauses and resets", async ({ page }) => {
   await expect(laps).toHaveCount(0);
 });
 
+// A wide window keeps the room for laps beside the ring, so the ring holds
+// still as they arrive, and says there are none yet.
+test("a wide window keeps room for laps beside the ring", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const laps = page.getByRole("region", { name: "Laps" });
+  await expect(laps).toContainText("No laps yet");
+  const ring = await page.getByRole("timer").boundingBox();
+  await button(page, "Start").click();
+  await expect(laps.getByRole("listitem")).toHaveCount(1);
+  expect(await page.getByRole("timer").boundingBox()).toEqual(ring);
+});
+
+test("a narrow window leaves laps out until there are some", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("region", { name: "Laps" })).toBeHidden();
+  await button(page, "Start").click();
+  await expect(page.getByRole("region", { name: "Laps" })).toBeVisible();
+});
+
 test("keeps its laps through a reload", async ({ page }) => {
   await button(page, "Start").click();
   await page.clock.runFor(4000);
